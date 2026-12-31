@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PC STORE
 
-## Getting Started
+A responsive Morocco-focused computer store built with Next.js, TypeScript, Tailwind CSS and PostgreSQL/Prisma. The public catalog contains 20 clearly marked demo listings. Orders and questions are handled through WhatsApp; there are no payment forms or payment integrations.
 
-First, run the development server:
+## Requirements
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- Node.js 20.9 or newer
+- PostgreSQL 14 or newer
+- npm
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Local setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Install dependencies:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   ```bash
+   npm install
+   ```
 
-## Learn More
+2. Create a PostgreSQL database named `pc_store`, copy `.env.example` to `.env`, and set:
+   - `DATABASE_URL` to your PostgreSQL connection string.
+   - `AUTH_SECRET` to a private, random value of at least 32 characters.
+   - `ADMIN_INITIAL_PASSWORD` to a private first-run password. It is read only by the seed script and stored in PostgreSQL as a bcrypt hash.
 
-To learn more about Next.js, take a look at the following resources:
+   Keep `.env` private; environment files are excluded from Git.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+3. Create tables, generate Prisma Client and load the demo catalog:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+   ```bash
+   npm run db:generate
+   npm run db:migrate
+   npm run db:seed
+   ```
 
-## Deploy on Vercel
+4. Start the local site:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+   ```bash
+   npm run dev
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+   Open http://localhost:3000.
+
+For subsequent schema changes, update `prisma/schema.prisma`, then run `npm run db:migrate`. Deploy existing migrations with `npm run db:deploy`.
+
+## Pages
+
+- `/` — responsive storefront with the local PC STORE logo, Arabic/French/English language switching, desktop/mobile hero images, featured items, categories, offers and a floating WhatsApp contact.
+- `/products` — searchable catalog with category, brand, processor, RAM, storage, price and sort filters.
+- `/products/[slug]` — product detail, specifications, stock, demo notice and WhatsApp inquiry.
+- `/admin` — protected administration dashboard.
+
+## Hidden admin access
+
+Click or tap the store name/logo in the public header five times in quick succession to open the password dialog. This is only a shortcut; admin APIs and the dashboard are protected by a server-verified session. The initial password is configured only in your private `ADMIN_INITIAL_PASSWORD` environment variable before seeding. Change it from **Admin → Security** after your first login. Password changes require at least 8 characters, except for the configured initial password, which may be shorter for a bootstrap reset; replace short bootstrap passwords with a strong, unique password when feasible.
+
+Admin routes require a valid HTTP-only, SameSite session cookie. Login attempts are rate-limited. In production, use HTTPS, a high-entropy `AUTH_SECRET`, a strong administrator password and a persistent PostgreSQL database.
+
+## Store management
+
+The dashboard supports product CRUD, specifications, stock and availability, category management, promotions, product images, store name, logo/favicon, homepage headline/background, accent color, WhatsApp number, password updates and logout. Uploaded images are limited to 5 MB and supported image formats.
+
+The selected language and light/dark theme are saved in the browser. The public site can be previewed without a database using bundled demo products. Catalog changes, uploads and admin features require PostgreSQL and a completed seed.
