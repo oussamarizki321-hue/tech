@@ -59,3 +59,4 @@ Admin routes require a valid HTTP-only, SameSite session cookie. Login attempts 
 The dashboard supports product CRUD, specifications, stock and availability, category management, promotions, product images, store name, logo/favicon, homepage headline/background, accent color, WhatsApp number, password updates and logout. Uploaded images are limited to 5 MB and supported image formats.
 
 The selected language and light/dark theme are saved in the browser. The public site can be previewed without a database using bundled demo products. Catalog changes, uploads and admin features require PostgreSQL and a completed seed.
+"# tech" 
