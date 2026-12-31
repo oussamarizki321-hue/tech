@@ -10,7 +10,9 @@ import {
   ChevronRight,
   Cpu,
   Headphones,
+  Home,
   Laptop,
+  LayoutGrid,
   Menu,
   Monitor,
   Moon,
@@ -19,6 +21,7 @@ import {
   ShoppingBag,
   Sparkles,
   Sun,
+  Tag,
   Truck,
   X,
   Zap,
@@ -240,10 +243,10 @@ export function StoreHeader({ language, setLanguage, storeName, whatsapp, logo =
     return () => window.removeEventListener("hashchange", updateHash);
   }, [pathname]);
   const navItems = [
-    { href: "/", label: t("home"), active: pathname === "/" && !activeHash },
-    { href: "/products", label: t("catalog"), active: pathname === "/products" || pathname.startsWith("/products/") },
-    { href: "/#categories", label: t("categories"), active: pathname === "/" && activeHash === "#categories" },
-    { href: "/#offers", label: t("offers"), active: pathname === "/" && activeHash === "#offers" },
+    { href: "/", label: t("home"), icon: Home, active: pathname === "/" && !activeHash },
+    { href: "/products", label: t("catalog"), icon: ShoppingBag, active: pathname === "/products" || pathname.startsWith("/products/") },
+    { href: "/#categories", label: t("categories"), icon: LayoutGrid, active: pathname === "/" && activeHash === "#categories" },
+    { href: "/#offers", label: t("offers"), icon: Tag, active: pathname === "/" && activeHash === "#offers" },
   ];
   function clickLogo() {
     clickCount.current += 1;
@@ -320,7 +323,7 @@ export function StoreHeader({ language, setLanguage, storeName, whatsapp, logo =
           </div>
         </div>
         <nav className={`main-nav ${menuOpen ? "nav-open" : ""}`} aria-label={t("navigation")}>
-          {navItems.map(({ href, label, active }) => (
+          {navItems.map(({ href, label, icon: Icon, active }) => (
             <Link
               key={href}
               href={href}
@@ -331,10 +334,14 @@ export function StoreHeader({ language, setLanguage, storeName, whatsapp, logo =
                 setActiveHash(href.includes("#") ? href.slice(href.indexOf("#")) : "");
               }}
             >
-              {label}
+              <Icon size={15} className="nav-icon" aria-hidden="true" />
+              <span>{label}</span>
             </Link>
           ))}
-          <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer" onClick={() => { setMenuOpen(false); setActiveHash(""); }}>{t("contactUs")}</a>
+          <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer" onClick={() => { setMenuOpen(false); setActiveHash(""); }}>
+            <Headphones size={15} className="nav-icon" aria-hidden="true" />
+            <span>{t("contactUs")}</span>
+          </a>
         </nav>
       </header>
       {adminOpen && <div className="modal-backdrop" onClick={() => setAdminOpen(false)}><section className="login-dialog" onClick={(event) => event.stopPropagation()}><button className="modal-close" onClick={() => setAdminOpen(false)} aria-label={t("cancel")}><X size={18} /></button><span className="admin-lock-icon"><ShieldCheck /></span><span className="section-eyebrow">PC STORE · ADMIN</span><h2>{t("loginTitle")}</h2><p>{t("loginText")}</p><form onSubmit={login}><label htmlFor="admin-password">{t("password")}</label><input autoFocus id="admin-password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required /><button disabled={busy} className="button button-primary button-full">{busy ? "…" : t("enter")} <ArrowRight size={16} /></button>{authError && <p className="form-error" role="alert">{authError}</p>}</form></section></div>}

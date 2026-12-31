@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { isPrismaKnownError, prisma } from "@/lib/prisma";
 
 const schema = z.object({
   name: z.string().trim().min(2).max(160),
@@ -32,8 +31,8 @@ export async function PUT(request: NextRequest, context: { params: Promise<{ id:
   try {
     const product = await prisma.product.update({ where: { id }, data: { ...parsed.data, demo: false } });
     return NextResponse.json(product);
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+  } catch (error: unknown) {
+    if (isPrismaKnownError(error, "P2025")) {
       return NextResponse.json({ error: "Product not found." }, { status: 404 });
     }
     console.error("Could not update product.", error);
@@ -48,8 +47,8 @@ export async function DELETE(_request: NextRequest, context: { params: Promise<{
   try {
     await prisma.product.delete({ where: { id } });
     return NextResponse.json({ ok: true });
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+  } catch (error: unknown) {
+    if (isPrismaKnownError(error, "P2025")) {
       return NextResponse.json({ error: "Product not found." }, { status: 404 });
     }
     console.error("Could not delete product.", error);

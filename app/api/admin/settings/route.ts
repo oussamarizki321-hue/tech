@@ -21,7 +21,7 @@ export async function GET() {
   try {
     const entries = await prisma.storeSetting.findMany();
     const categories = await prisma.category.findMany({ orderBy: { name: "asc" } });
-    const storedSettings = { ...defaultSettings, ...Object.fromEntries(entries.map(({ key, value }) => [key, value])) };
+    const storedSettings = { ...defaultSettings, ...Object.fromEntries(entries.map(({ key, value }: { key: string; value: unknown }) => [key, value])) };
     const settings = {
       ...storedSettings,
       whatsapp: normalizeWhatsAppNumber(storedSettings.whatsapp),
@@ -31,7 +31,7 @@ export async function GET() {
       logo: storedSettings.logo || defaultSettings.logo,
       favicon: storedSettings.favicon || defaultSettings.favicon,
     };
-    return NextResponse.json({ settings, categories: categories.length ? categories.map((c) => c.name) : defaultCategories });
+    return NextResponse.json({ settings, categories: categories.length ? categories.map((c: { name: string }) => c.name) : defaultCategories });
   } catch (error) {
     console.error("Could not read admin settings.", error);
     return NextResponse.json({ error: "Could not load settings." }, { status: 500 });

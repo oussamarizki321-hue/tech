@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { isPrismaKnownError, prisma } from "@/lib/prisma";
 
 export async function POST(request: NextRequest) {
   const denied = await requireAdmin();
@@ -12,8 +11,8 @@ export async function POST(request: NextRequest) {
   try {
     const category = await prisma.category.create({ data: { name: parsed.data.name } });
     return NextResponse.json(category, { status: 201 });
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+  } catch (error: unknown) {
+    if (isPrismaKnownError(error, "P2002")) {
       return NextResponse.json({ error: "That category already exists." }, { status: 409 });
     }
     console.error("Could not create category.", error);
@@ -31,8 +30,8 @@ export async function DELETE(request: NextRequest) {
   try {
     await prisma.category.delete({ where: { name } });
     return NextResponse.json({ ok: true });
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+  } catch (error: unknown) {
+    if (isPrismaKnownError(error, "P2025")) {
       return NextResponse.json({ error: "Category not found." }, { status: 404 });
     }
     console.error("Could not delete category.", error);

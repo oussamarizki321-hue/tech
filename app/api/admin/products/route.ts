@@ -28,7 +28,7 @@ export async function GET() {
   try {
     const products = await prisma.product.findMany({ orderBy: { updatedAt: "desc" } });
     const categories = await prisma.category.findMany({ orderBy: { name: "asc" } });
-    return NextResponse.json({ products, categories: categories.map((category) => category.name) });
+    return NextResponse.json({ products, categories: categories.map((category: { name: string }) => category.name) });
   } catch (error) {
     console.error("Could not load dashboard products.", error);
     return NextResponse.json({ error: "Could not load products. Check the database connection." }, { status: 500 });

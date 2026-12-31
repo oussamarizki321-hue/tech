@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 export async function GET() {
   try {
     const entries = await prisma.storeSetting.findMany();
-    const storedSettings = { ...defaultSettings, ...Object.fromEntries(entries.map(({ key, value }) => [key, value])) };
+    const storedSettings = { ...defaultSettings, ...Object.fromEntries(entries.map(({ key, value }: { key: string; value: unknown }) => [key, value])) };
     const settings = {
       ...storedSettings,
       whatsapp: normalizeWhatsAppNumber(storedSettings.whatsapp),
