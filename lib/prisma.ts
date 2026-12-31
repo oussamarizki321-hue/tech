@@ -8,7 +8,7 @@ export const prisma =
     log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
   });
 
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
+if (!globalForPrisma.prisma) globalForPrisma.prisma = prisma;
 
 /** Safely narrows an unknown caught error to check a Prisma error code without relying on runtime class identity. */
 export function isPrismaKnownError(error: unknown, code: string): boolean {

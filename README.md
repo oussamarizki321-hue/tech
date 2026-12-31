@@ -41,6 +41,24 @@ A responsive Morocco-focused computer store built with Next.js, TypeScript, Tail
 
 For subsequent schema changes, update `prisma/schema.prisma`, then run `npm run db:migrate`. Deploy existing migrations with `npm run db:deploy`.
 
+## Vercel production deployment
+
+Vercel cannot connect to `localhost:5432`. Before logging into `/admin` on Vercel:
+
+1. Provision a hosted PostgreSQL database (e.g., Neon, Supabase, or Vercel Postgres).
+2. In **Vercel → Project Settings → Environment Variables** (for Production and Preview as needed), set:
+   - `DATABASE_URL` — your hosted PostgreSQL connection string (with SSL enabled, e.g. `?sslmode=require`).
+   - `AUTH_SECRET` — a random secret of at least 32 characters (e.g. generated with `openssl rand -hex 32`).
+   - `ADMIN_INITIAL_PASSWORD` — your initial admin access code (e.g. `2027`).
+3. Apply database migrations and seed the initial admin/catalog against the hosted database:
+
+   ```bash
+   npx prisma migrate deploy
+   npm run db:seed
+   ```
+
+4. Redeploy the project on Vercel so the serverless functions pick up the environment variables.
+
 ## Pages
 
 - `/` — responsive storefront with the local PC STORE logo, Arabic/French/English language switching, desktop/mobile hero images, featured items, categories, offers and a floating WhatsApp contact.
