@@ -66,8 +66,8 @@ button { color: inherit; }
 .theme-toggle,.mobile-menu-toggle { border: 0; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 9px; color: var(--muted); background: transparent; cursor: pointer; transition: color .2s, background .2s; }
 .theme-toggle:hover,.mobile-menu-toggle:hover { color: var(--accent); background: var(--surface-raised); }
 .mobile-menu-toggle { display: none; }
-.main-nav { height: 50px; max-width: 1440px; margin: auto; padding: 0 5.2%; display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); align-items: stretch; color: var(--muted); font-size: 16px; font-weight: 500; }
-.main-nav a { min-width: 0; height: 100%; position: relative; display: flex; align-items: center; justify-content: center; text-align: center; transition: color .2s,background-color .2s; }
+.main-nav { height: 48px; max-width: 1440px; margin: auto; padding: 0 5.2%; display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); align-items: stretch; color: var(--muted); font-size: 14px; font-weight: 500; }
+.main-nav a { min-width: 0; height: 100%; padding-inline: 10px; position: relative; display: flex; align-items: center; justify-content: center; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .2s,background-color .2s; }
 .main-nav a + a { border-inline-start: 1px solid rgba(242,242,242,.2); }
 .main-nav a::after { content: ""; position: absolute; inset-inline: 28%; bottom: 0; height: 2px; background: var(--accent); transform: scaleX(0); transition: transform .2s ease; }
 .main-nav a:hover,.main-nav a.active { color: #E60012; background: rgba(230,0,18,.045); }
@@ -552,7 +552,7 @@ html[data-theme="light"] .button-outline:hover { border-color: #E60012; backgrou
   .whatsapp-float { right: 16px; bottom: calc(80px + env(safe-area-inset-bottom)); min-height: 46px; padding: 0 13px; gap: 7px; font-size: 11px; }
   .whatsapp-float[dir="rtl"] { right: auto; left: 16px; }
   .whatsapp-float svg { width: 21px; height: 21px; }
-  .main-nav { height: auto; min-height: 0; position: absolute; top: 100%; inset-inline: 0; display: none; padding: 8px 5% 13px; grid-template-columns: 1fr; flex-direction: column; align-items: stretch; gap: 0; background: var(--bg); border-bottom: 1px solid var(--border); box-shadow: 0 15px 30px rgba(0,0,0,.16); font-size: 14px; }
+  .main-nav { height: auto; min-height: 0; position: absolute; top: 100%; inset-inline: 0; display: none; padding: 8px 5% 13px; grid-template-columns: 1fr; flex-direction: column; align-items: stretch; gap: 0; background: var(--bg); border-bottom: 1px solid var(--border); box-shadow: 0 15px 30px rgba(0,0,0,.16); font-size: 13px; }
   .main-nav.nav-open { display: flex; }
   .main-nav a { min-height: 42px; height: auto; justify-content: center; padding-inline: 10px; }
   .main-nav a + a { border-inline-start: 0; border-top: 1px solid var(--border); }
