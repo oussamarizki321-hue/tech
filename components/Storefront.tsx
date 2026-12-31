@@ -72,6 +72,10 @@ const copy = {
     loginTooMany: "محاولات تسجيل دخول كثيرة. حاول مجدداً بعد 15 دقيقة.",
     loginInvalid: "أدخل كلمة مرور صالحة.", loginIncorrect: "كلمة المرور غير صحيحة.",
     loginUnavailable: "تعذر الاتصال بالخادم أو قاعدة البيانات. حاول مرة أخرى لاحقاً.",
+    loginDbNotConfigured: "قاعدة البيانات غير مضبوطة على الخادم (DATABASE_URL).",
+    loginSecretMissing: "مفتاح المصادقة (AUTH_SECRET) غير مضبوط أو أقل من 32 حرفاً.",
+    loginAdminMissing: "حساب الإدارة غير مهيأ (قم بتشغيل db:seed أو ضبط ADMIN_INITIAL_PASSWORD).",
+    loginSchemaMissing: "جداول قاعدة البيانات غير مهيأة (قم بتشغيل prisma migrate deploy).",
     loginFailed: "تعذر تسجيل الدخول. حاول مرة أخرى.",
     cancel: "إلغاء", enter: "دخول", imageAlt: "صورة المنتج", WhatsAppMessage: "السلام عليكم، أريد الاستفسار عن",
     catLaptops: "الحواسيب المحمولة", catDesktop: "الحواسيب المكتبية", catGaming: "حواسيب الألعاب",
@@ -116,6 +120,10 @@ const copy = {
     loginTooMany: "Trop de tentatives. Réessayez dans 15 minutes.",
     loginInvalid: "Saisissez un mot de passe valide.", loginIncorrect: "Mot de passe incorrect.",
     loginUnavailable: "Serveur ou base de données indisponible. Veuillez réessayer.",
+    loginDbNotConfigured: "La base de données n'est pas configurée sur le serveur (DATABASE_URL).",
+    loginSecretMissing: "La clé AUTH_SECRET est manquante ou inférieure à 32 caractères.",
+    loginAdminMissing: "Le compte admin n'est pas initialisé (exécutez db:seed ou définissez ADMIN_INITIAL_PASSWORD).",
+    loginSchemaMissing: "Le schéma de la base de données n'est pas initialisé (exécutez prisma migrate deploy).",
     loginFailed: "Connexion impossible. Veuillez réessayer.",
     cancel: "Annuler", enter: "Connexion", imageAlt: "Photo du produit", WhatsAppMessage: "Bonjour, je souhaite en savoir plus sur",
     catLaptops: "Ordinateurs portables", catDesktop: "Ordinateurs de bureau", catGaming: "PC gaming",
@@ -160,6 +168,10 @@ const copy = {
     loginTooMany: "Too many login attempts. Try again in 15 minutes.",
     loginInvalid: "Enter a valid password.", loginIncorrect: "Incorrect password.",
     loginUnavailable: "Server or database is unavailable. Please try again.",
+    loginDbNotConfigured: "Database is not configured on the server (DATABASE_URL).",
+    loginSecretMissing: "AUTH_SECRET is missing or shorter than 32 characters.",
+    loginAdminMissing: "Admin account is not initialized (run db:seed or set ADMIN_INITIAL_PASSWORD).",
+    loginSchemaMissing: "Database schema is not initialized (run prisma migrate deploy).",
     loginFailed: "Could not sign in. Please try again.",
     cancel: "Cancel", enter: "Sign in", imageAlt: "Product image", WhatsAppMessage: "Hello, I’d like to ask about",
     catLaptops: "Laptops", catDesktop: "Desktop computers", catGaming: "Gaming computers",
@@ -270,7 +282,13 @@ export function StoreHeader({ language, setLanguage, storeName, whatsapp, logo =
       if (!response.ok) {
         const message = result?.error || "";
         if (response.status >= 500) {
-          setAuthError(t("loginUnavailable"));
+          const serverErrorKey: keyof typeof copy.en =
+            message === "Database is not configured on the server." ? "loginDbNotConfigured"
+              : message === "Server authentication secret is not configured." ? "loginSecretMissing"
+                : message === "Admin account is not initialized." ? "loginAdminMissing"
+                  : message === "Database schema is not initialized." ? "loginSchemaMissing"
+                    : "loginUnavailable";
+          setAuthError(t(serverErrorKey));
           return;
         }
         const errorKey: keyof typeof copy.en =
