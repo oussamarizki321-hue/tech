@@ -210,7 +210,7 @@ html[data-theme="light"] .main-nav a + a::before { background: rgba(11,11,11,.18
 .whatsapp-float { position: fixed; z-index: 80; right: 24px; bottom: 100px; min-height: 50px; padding: 0 17px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; color: #fff; background: #25D366; border: 1px solid rgba(255,255,255,.22); border-radius: 999px; box-shadow: 0 7px 22px rgba(37,211,102,.24); font-size: 12px; font-weight: 680; transition: transform .2s,background .2s; animation: whatsapp-glow 4s ease-in-out infinite; }
 .whatsapp-float[dir="rtl"] { right: auto; left: 24px; }
 .whatsapp-float span { line-height: 1; text-align: start; white-space: nowrap; }
-.whatsapp-float .whatsapp-icon-ring { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; border: 1.5px solid #FFFFFF; border-radius: 50%; }
+.whatsapp-float .whatsapp-icon-ring { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; background: transparent; color: #FFFFFF; border: 2px solid #FFFFFF; border-radius: 50%; }
 .whatsapp-float svg { width: 20px; height: 20px; flex: 0 0 auto; }
 .whatsapp-float:hover { transform: translateY(-2px); background: #1fbd5a; }
 .whatsapp-float:focus-visible { outline: 3px solid rgba(255,255,255,.9); outline-offset: 3px; }
