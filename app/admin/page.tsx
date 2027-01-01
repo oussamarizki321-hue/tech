@@ -8,7 +8,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { defaultSettings, StoreProduct } from "@/lib/demo-products";
+import { defaultSettings, formatMadPrice, StoreProduct } from "@/lib/demo-products";
 import { isValidImageReference } from "@/lib/store-data";
 import { Language, categoryLabel, readLanguage } from "@/components/Storefront";
 import { translateAdmin } from "@/lib/admin-copy";
@@ -25,7 +25,7 @@ const navigation: Array<{ id: Section; label: string; icon: typeof Package }> = 
   { id: "settings", label: "Store appearance", icon: Settings2 },
   { id: "security", label: "Security", icon: ShieldCheck },
 ];
-const money = (price: number) => `${new Intl.NumberFormat("fr-MA").format(price)} DH`;
+const money = formatMadPrice;
 
 export default function AdminPage() {
   const router = useRouter();
@@ -224,6 +224,13 @@ export default function AdminPage() {
 
 function Overview({ language, products, stats, go, edit }: { language: Language; products: StoreProduct[]; stats: { stock: number; offers: number; inventory: number }; go: (section: Section) => void; edit: (product: StoreProduct) => void }) {
   const t = (text: string) => translateAdmin(language, text);
+  const demoCount = products.filter((product) => product.demo).length;
+  const demoFootnote =
+    language === "ar"
+      ? `${demoCount} منتجاً تجريبياً. عدّل أي منتج لإضافة منتجاتك الحقيقية وإزالة الشارة التجريبية.`
+      : language === "fr"
+        ? `${demoCount} produit(s) de démonstration. Modifiez un produit pour le publier sans badge démo.`
+        : `${demoCount} sample demo listing(s). Edit any listing to make it your own.`;
   return <>
     <div className="stats-grid">
       <Stat language={language} label="Total products" value={products.length.toString().padStart(2, "0")} detail="Active catalog listings" icon={Package} />
@@ -239,7 +246,7 @@ function Overview({ language, products, stats, go, edit }: { language: Language;
         <button onClick={() => go("settings")}><span><Settings2 size={18} /></span><div><strong>{t("Store appearance")}</strong><small>{t("Brand identity")}</small></div><ChevronLeft size={16} /></button>
       </div><div className="admin-tip"><ShieldCheck size={17} /><span><strong>{t("Demo listings are clearly marked")}</strong><small>{t("Your public storefront labels all sample products.")}</small></span></div></section>
     </div>
-    <div className="admin-footnote"><i />{t("20 sample demo products. Edit any listing to make it your own.")}</div>
+    {demoCount > 0 && <div className="admin-footnote"><i />{demoFootnote}</div>}
   </>;
 }
 

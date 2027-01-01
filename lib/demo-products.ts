@@ -57,6 +57,10 @@ export const defaultSettings = {
   accentColor: "#E60012",
 };
 
+export function formatMadPrice(value: number): string {
+  return `${new Intl.NumberFormat("fr-MA").format(value)} DH`;
+}
+
 export function normalizeWhatsAppNumber(value: unknown): string {
   const number = typeof value === "string" ? value.replace(/\D/g, "") : "";
   return !/^\d{8,16}$/.test(number) || number === "212600000000"

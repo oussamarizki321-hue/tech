@@ -15,6 +15,7 @@ export default async function ProductsPage({
   ]);
   return (
     <ProductCatalog
+      key={`${params.q ?? ""}|${params.category ?? ""}|${params.offers ?? ""}`}
       initialProducts={products}
       initialSettings={settings}
       searchParams={params}

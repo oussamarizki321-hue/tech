@@ -30,7 +30,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import { defaultCategories, defaultSettings, StoreProduct } from "@/lib/demo-products";
+import { defaultCategories, defaultSettings, formatMadPrice, normalizeWhatsAppNumber, StoreProduct } from "@/lib/demo-products";
 
 export type Language = "ar" | "fr" | "en";
 
@@ -51,14 +51,19 @@ const copy = {
     offersEyebrow: "وقت محدود", offersTitle: "عروض لا تُفوّت", offerCta: "استفد من العرض",
     whyEyebrow: "تجربة تستحق الثقة", whyTitle: "اختيارك الأذكى للتقنية",
     whyOneTitle: "منتجات مختارة", whyOneText: "مواصفات واضحة واختيارات تناسب احتياجاتك اليومية.",
-    whyTwoTitle: "مساعدة من الخبراء", whyTwoText: "نساعدك في العثور على الجهاز المناسب قبل الشراء وبعده.",
-    whyThreeTitle: "توصيل في المغرب", whyThreeText: "تواصل مباشر وخدمة موثوقة أينما كنت.",
+    whyTwoTitle: "مساعدة من الخبراء", whyTwoText: "نساعدك في العثور على الجهاز المناسب قبل الشراء وبعده، مع متابعة طلبات الاستبدال والدعم.",
+    whyThreeTitle: "توصيل في المغرب", whyThreeText: "توصيل متاح لمختلف المدن المغربية مع تأكيد التفاصيل مباشرة عبر واتساب.",
     demo: "منتج تجريبي", new: "جديد", popular: "الأكثر مبيعاً", promo: "عرض خاص",
     inStock: "متوفر", outOfStock: "غير متوفر", whatsapp: "اسأل عبر واتساب",
     from: "من", newsletterTitle: "ابقَ على اطلاع", newsletterText: "اكتشف أحدث المنتجات والعروض قبل الجميع.",
     emailPlaceholder: "بريدك الإلكتروني", subscribe: "اشترك", footerText: "تقنية تستحقها. خدمة يمكنك الاعتماد عليها.",
     quickLinks: "روابط سريعة", support: "المساعدة والدعم", contactUs: "تواصل معنا",
     rights: "جميع الحقوق محفوظة.", warranty: "منتجات أصلية بضمان", delivery: "توصيل سريع في المغرب",
+    exchange: "استبدال ودعم عبر واتساب", offersOnly: "العروض الخاصة فقط",
+    warrantyDetail: "منتجات أصلية مضمونة؛ تُوضَّح شروط الضمان الخاصة بكل جهاز عند الطلب.",
+    deliveryDetail: "التوصيل متاح لمختلف المدن المغربية؛ يتم تأكيد المدة والتكلفة عبر واتساب.",
+    exchangeDetail: "للاستفسار عن الاستبدال أو الدعم الفني، تواصل معنا مباشرة عبر واتساب.",
+    availabilityLabel: "التوفر", resetFilters: "إعادة ضبط الفلاتر",
     results: "نتيجة", filters: "الفلاتر", sort: "الترتيب", all: "الكل", price: "الثمن",
     seeDetails: "اكتشف التفاصيل", searchResults: "نتائج البحث", catalogTitle: "اكتشف مجموعتنا",
     specs: "المواصفات التقنية", description: "عن هذا المنتج", brand: "العلامة التجارية",
@@ -99,14 +104,19 @@ const copy = {
     offersEyebrow: "Offre limitée", offersTitle: "Offres à ne pas manquer", offerCta: "Profiter de l’offre",
     whyEyebrow: "Un service de confiance", whyTitle: "La technologie en toute confiance",
     whyOneTitle: "Une sélection exigeante", whyOneText: "Des caractéristiques claires et des produits adaptés à vos besoins.",
-    whyTwoTitle: "Des conseils d’experts", whyTwoText: "Nous vous aidons à choisir le bon équipement, avant et après l’achat.",
-    whyThreeTitle: "Livraison au Maroc", whyThreeText: "Un contact direct et un service fiable, où que vous soyez.",
+    whyTwoTitle: "Des conseils d’experts", whyTwoText: "Nous vous accompagnons avant et après l’achat, y compris pour toute demande d’échange ou d’assistance.",
+    whyThreeTitle: "Livraison au Maroc", whyThreeText: "Livraison disponible partout au Maroc, avec confirmation des détails via WhatsApp.",
     demo: "Produit démo", new: "Nouveau", popular: "Populaire", promo: "Promo",
     inStock: "En stock", outOfStock: "Indisponible", whatsapp: "Demander sur WhatsApp",
     from: "À partir de", newsletterTitle: "Restez informé", newsletterText: "Les dernières nouveautés et offres, avant tout le monde.",
     emailPlaceholder: "Votre e-mail", subscribe: "S’inscrire", footerText: "La technologie que vous méritez. Un service fiable.",
     quickLinks: "Liens rapides", support: "Aide & assistance", contactUs: "Contactez-nous",
     rights: "Tous droits réservés.", warranty: "Produits garantis", delivery: "Livraison rapide au Maroc",
+    exchange: "Échange et support via WhatsApp", offersOnly: "Promotions uniquement",
+    warrantyDetail: "Produits authentiques avec garantie ; les conditions exactes sont précisées lors de la commande.",
+    deliveryDetail: "Livraison disponible dans les villes du Maroc ; délai et frais confirmés sur WhatsApp.",
+    exchangeDetail: "Pour toute question d’échange ou d’assistance technique, contactez-nous directement sur WhatsApp.",
+    availabilityLabel: "Disponibilité", resetFilters: "Réinitialiser les filtres",
     results: "résultat(s)", filters: "Filtres", sort: "Trier", all: "Tout", price: "Prix",
     seeDetails: "Découvrir", searchResults: "Résultats de recherche", catalogTitle: "Explorez notre sélection",
     specs: "Caractéristiques techniques", description: "À propos de ce produit", brand: "Marque",
@@ -147,14 +157,19 @@ const copy = {
     offersEyebrow: "Limited time", offersTitle: "Offers worth a look", offerCta: "Explore offer",
     whyEyebrow: "A service you can trust", whyTitle: "A smarter way to choose technology",
     whyOneTitle: "Carefully selected", whyOneText: "Clear specifications and products chosen for everyday needs.",
-    whyTwoTitle: "Expert guidance", whyTwoText: "We help you find the right device before and after your purchase.",
-    whyThreeTitle: "Delivery across Morocco", whyThreeText: "Direct support and dependable service wherever you are.",
+    whyTwoTitle: "Expert guidance", whyTwoText: "We help you choose the right device before and after purchase, including exchange and support inquiries.",
+    whyThreeTitle: "Delivery across Morocco", whyThreeText: "Delivery available across Morocco with details confirmed directly on WhatsApp.",
     demo: "Demo product", new: "New", popular: "Popular", promo: "Special offer",
     inStock: "In stock", outOfStock: "Out of stock", whatsapp: "Ask on WhatsApp",
     from: "From", newsletterTitle: "Stay in the loop", newsletterText: "The latest products and offers, before everyone else.",
     emailPlaceholder: "Your email address", subscribe: "Subscribe", footerText: "The technology you deserve. Service you can trust.",
     quickLinks: "Quick links", support: "Help & support", contactUs: "Contact us",
     rights: "All rights reserved.", warranty: "Genuine products, guaranteed", delivery: "Fast delivery across Morocco",
+    exchange: "Exchange & support via WhatsApp", offersOnly: "Special offers only",
+    warrantyDetail: "Genuine products with warranty; specific coverage details are confirmed per item before purchase.",
+    deliveryDetail: "Delivery available across Morocco; timing and fees are confirmed directly on WhatsApp.",
+    exchangeDetail: "For exchange terms or technical assistance, reach our team directly on WhatsApp.",
+    availabilityLabel: "Availability", resetFilters: "Reset filters",
     results: "results", filters: "Filters", sort: "Sort", all: "All", price: "Price",
     seeDetails: "Explore details", searchResults: "Search results", catalogTitle: "Explore our collection",
     specs: "Technical specifications", description: "About this product", brand: "Brand",
@@ -191,27 +206,84 @@ export function readLanguage(): Language {
   return stored === "fr" || stored === "en" ? stored : "ar";
 }
 
-const categoryIcons = [Laptop, Monitor, Zap, Monitor, Headphones];
-const categoryNames = ["Laptops", "Desktop computers", "Gaming computers", "Monitors", "Computer accessories"];
-const categoryKeys: Array<keyof typeof copy.en> = ["catLaptops", "catDesktop", "catGaming", "catMonitors", "catAccessories"];
-const money = (value: number) => `${new Intl.NumberFormat("fr-MA").format(value)} DH`;
-export const categoryLabel = (category: string, language: Language) => {
-  const index = categoryNames.indexOf(category);
-  return index < 0 ? category : translate(language, categoryKeys[index]);
+const categoryMeta: Record<string, { icon: typeof Laptop; key: keyof typeof copy.en; description: Record<Language, string> }> = {
+  Laptops: {
+    icon: Laptop,
+    key: "catLaptops",
+    description: {
+      ar: "أداء قوي في تصميم محمول للعمل والدراسة",
+      fr: "La puissance en format nomade pour travailler et étudier",
+      en: "Portable performance for work, study, and daily tasks",
+    },
+  },
+  "Desktop computers": {
+    icon: Monitor,
+    key: "catDesktop",
+    description: {
+      ar: "حواسيب مكتبية موثوقة ومحطات عمل متكاملة",
+      fr: "Ordinateurs de bureau fiables et stations de travail",
+      en: "Dependable desktop systems and office workstations",
+    },
+  },
+  "Gaming computers": {
+    icon: Zap,
+    key: "catGaming",
+    description: {
+      ar: "قوة ألعاب من الجيل الجديد ورسوميات عالية الأداء",
+      fr: "PC gaming nouvelle génération et graphismes performants",
+      en: "Next-generation gaming rigs and high-performance graphics",
+    },
+  },
+  Monitors: {
+    icon: Monitor,
+    key: "catMonitors",
+    description: {
+      ar: "شاشات بدقة عالية وألوان واضحة للعمل والألعاب",
+      fr: "Écrans haute précision pour le travail et le gaming",
+      en: "Sharp displays with vivid color for work and gaming",
+    },
+  },
+  "Computer accessories": {
+    icon: Headphones,
+    key: "catAccessories",
+    description: {
+      ar: "لوحات مفاتيح، فأرات، وسماعات تعزز تجربتك",
+      fr: "Claviers, souris et casques pour compléter votre setup",
+      en: "Keyboards, mice, and headsets to complete your setup",
+    },
+  },
 };
+const money = formatMadPrice;
+export const categoryLabel = (category: string, language: Language) => {
+  const meta = categoryMeta[category];
+  return meta ? translate(language, meta.key) : category;
+};
+function formatSpecSummary(product: StoreProduct) {
+  return [product.processor, product.ram, product.storage]
+    .map((value) => value.trim())
+    .filter((value) => value && value !== "—");
+}
 function localizedDescription(product: StoreProduct, language: Language) {
-  if (language === "en") return product.description;
+  const rawDescription = product.description.trim();
+  if (language === "en") return rawDescription;
+  if (language === "ar" && /[\u0600-\u06FF]/.test(rawDescription)) {
+    return rawDescription;
+  }
   const category = language === "ar"
     ? ({ Laptops: "حاسوب محمول", "Desktop computers": "حاسوب مكتبي", "Gaming computers": "حاسوب ألعاب", Monitors: "شاشة", "Computer accessories": "إكسسوار حاسوبي" }[product.category] || "منتج تقني")
     : ({ Laptops: "ordinateur portable", "Desktop computers": "ordinateur de bureau", "Gaming computers": "ordinateur gaming", Monitors: "écran", "Computer accessories": "accessoire informatique" }[product.category] || "produit technologique");
+  const specs = formatSpecSummary(product).join(" · ");
+  const specSuffix = specs ? (language === "ar" ? ` ${specs}.` : ` : ${specs}.`) : ".";
   return language === "ar"
-    ? `${product.name} من ${product.brand}، ${category} يجمع بين الأداء الموثوق والمواصفات العملية. ${product.processor} · ${product.ram} · ${product.storage}.`
-    : `${product.name} de ${product.brand}, ${category}, associe performances fiables et configuration équilibrée : ${product.processor}, ${product.ram} et ${product.storage}.`;
+    ? `${product.name} من ${product.brand}، ${category} يجمع بين الأداء الموثوق والمواصفات العملية.${specSuffix}`
+    : `${product.name} de ${product.brand}, ${category}, associe performances fiables et configuration équilibrée${specSuffix}`;
 }
 
 function ProductCard({ product, language, whatsapp }: { product: StoreProduct; language: Language; whatsapp: string }) {
   const t = (key: keyof typeof copy.en) => translate(language, key);
-  const title = `${t("WhatsAppMessage")} ${product.name}`;
+  const title = `${t("WhatsAppMessage")} ${product.name} — ${money(product.price)}`;
+  const waNumber = normalizeWhatsAppNumber(whatsapp);
+  const specParts = formatSpecSummary(product);
   const badge = product.badge?.toLowerCase() || "";
   const badgeLabel = badge.includes("promo") ? t("promo") : badge.includes("new") ? t("new") : badge.includes("popular") ? t("badgePopular") : badge.includes("best") ? t("badgeBest") : badge.includes("exclusive") ? t("exclusive") : badge.includes("assembled") ? t("assembled") : product.badge;
   return (
@@ -225,10 +297,10 @@ function ProductCard({ product, language, whatsapp }: { product: StoreProduct; l
       <div className="product-info">
         <div className="product-topline"><span>{product.brand}</span><span className={product.available && product.stock > 0 ? "availability" : "availability unavailable"}>{product.available && product.stock > 0 ? t("inStock") : t("outOfStock")}</span></div>
         <Link href={`/products/${product.slug}`} className="product-name">{product.name}</Link>
-        <div className="product-spec">{product.processor} <span>·</span> {product.ram} <span>·</span> {product.storage}</div>
+        <div className="product-spec">{specParts.length ? specParts.map((part, index) => <span key={`${part}-${index}`}>{index > 0 ? <> <span>·</span> </> : null}{part}</span>) : (product.display && product.display !== "—" ? product.display : product.brand)}</div>
         <div className="product-bottom">
           <div className="price-group"><strong>{money(product.price)}</strong>{product.oldPrice && <del>{money(product.oldPrice)}</del>}</div>
-          <a className="mini-whatsapp" href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(title)}`} target="_blank" rel="noreferrer" aria-label={t("whatsapp")}><ShoppingBag size={17} /></a>
+          <a className="mini-whatsapp" href={`https://wa.me/${waNumber}?text=${encodeURIComponent(title)}`} target="_blank" rel="noreferrer" aria-label={t("whatsapp")}><ShoppingBag size={17} /></a>
         </div>
       </div>
     </article>
@@ -356,7 +428,7 @@ export function StoreHeader({ language, setLanguage, storeName, whatsapp, logo =
               <span>{label}</span>
             </Link>
           ))}
-          <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer" onClick={() => { setMenuOpen(false); setActiveHash(""); }}>
+          <a href={`https://wa.me/${normalizeWhatsAppNumber(whatsapp)}`} target="_blank" rel="noreferrer" onClick={() => { setMenuOpen(false); setActiveHash(""); }}>
             <Headphones size={15} className="nav-icon" aria-hidden="true" />
             <span>{t("contactUs")}</span>
           </a>
@@ -450,15 +522,11 @@ export function Storefront({
   );
   const latest = useMemo(() => products.filter((product) => product.badge?.toLowerCase() === "new").concat(products.filter((product) => product.badge?.toLowerCase() !== "new")).slice(0, 4), [products]);
   const offers = useMemo(() => products.filter((product) => product.oldPrice && product.oldPrice > product.price).slice(0, 4), [products]);
-  const categoryDescriptions = language === "ar"
-    ? ["أداء قوي في تصميم محمول", "محطات عمل لكل يوم", "قوة ألعاب من الجيل الجديد", "صورة غامرة وتفاصيل دقيقة", "إكسسوارات تعزز تجربتك"]
-    : language === "fr"
-      ? ["La puissance en format nomade", "Des stations pour chaque jour", "Le gaming nouvelle génération", "Immersion et précision visuelle", "Les accessoires qui font la différence"]
-      : ["Power in a portable design", "Workstations for every day", "Next-generation gaming power", "Immersion and precision", "Accessories that make a difference"];
   const categoryCounts = categories.map((category) => products.filter((product) => product.category === category).length);
+  const waNumber = normalizeWhatsAppNumber(settings.whatsapp);
   return (
     <div dir={dir} className="storefront">
-      <StoreHeader language={language} setLanguage={setLanguage} storeName={settings.storeName} whatsapp={settings.whatsapp} logo={settings.logo} />
+      <StoreHeader language={language} setLanguage={setLanguage} storeName={settings.storeName} whatsapp={waNumber} logo={settings.logo} />
       <main>
         <section className="hero">
           <div
@@ -471,17 +539,17 @@ export function Storefront({
             <span className="hero-eyebrow"><span className="eyebrow-line" />{t("heroEyebrow")}</span>
             <h1>{language === "ar" ? settings.heroTitle : t("heroTitle")}</h1>
             <p>{language === "ar" ? settings.heroSubtitle : t("heroSubtitle")}</p>
-            <div className="hero-actions"><Link className="button button-primary" href="/products">{t("shopNow")} <ArrowLeft size={17} /></Link><a className="button button-outline" href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer">{t("contact")} <ArrowUpLeft size={16} /></a></div>
-            <div className="hero-metrics"><span><strong>20+</strong><small>{language === "ar" ? "منتج مختار" : language === "fr" ? "produits choisis" : "curated products"}</small></span><i /><span><strong>05</strong><small>{language === "ar" ? "فئات تقنية" : language === "fr" ? "catégories" : "tech categories"}</small></span></div>
+            <div className="hero-actions"><Link className="button button-primary" href="/products">{t("shopNow")} <ArrowLeft size={17} /></Link><a className="button button-outline" href={`https://wa.me/${waNumber}`} target="_blank" rel="noreferrer">{t("contact")} <ArrowUpLeft size={16} /></a></div>
+            <div className="hero-metrics"><span><strong>{products.length}+</strong><small>{language === "ar" ? "منتج مختار" : language === "fr" ? "produits choisis" : "curated products"}</small></span><i /><span><strong>{String(categories.length).padStart(2, "0")}</strong><small>{language === "ar" ? "فئات تقنية" : language === "fr" ? "catégories" : "tech categories"}</small></span></div>
           </div>
           <div className="hero-side-note"><Sparkles size={15} />{language === "ar" ? "تقنية متميزة، ببساطة" : language === "fr" ? "LA TECHNOLOGIE PREMIUM, EN TOUTE SIMPLICITÉ" : "PREMIUM TECH, MADE SIMPLE"}</div>
           <div className="hero-pagination"><span className="page-active" /><span /><span /></div>
         </section>
         <section className="trust-strip"><div><ShieldCheck /><span>{t("trustOne")}</span></div><div><Truck /><span>{t("trustTwo")}</span></div><div><Headphones /><span>{t("trustThree")}</span></div><div><BadgeCheck /><span>{t("warranty")}</span></div></section>
-        <section id="categories" className="content-section categories-section"><div className="section-heading"><div><span className="section-eyebrow">{t("categoriesEyebrow")}</span><h2>{t("categoryTitle")}</h2></div><span className="section-index">01 <i /> {String(categories.length).padStart(2, "0")}</span></div><div className="category-grid">{categories.map((name, index) => { const Icon = categoryIcons[index] || Cpu; return <Link className={`category-card category-card-${index + 1}`} key={name} href={`/products?category=${encodeURIComponent(name)}`}><div className="category-icon"><Icon size={21} /></div><div className="category-copy"><h3>{categoryLabel(name, language)}</h3><p>{categoryDescriptions[index] || (language === "ar" ? "اكتشف منتجات هذه الفئة" : language === "fr" ? "Découvrez cette catégorie" : "Explore this category")}</p><span>{String(categoryCounts[index]).padStart(2, "0")} {language === "ar" ? "منتج" : language === "fr" ? "produits" : "items"}</span></div><ArrowUpLeft className="category-arrow" size={17} /></Link>; })}</div></section>
-        <ProductGrid language={language} products={featuredLaptops.length ? featuredLaptops : products.filter((product) => product.category === "Laptops").slice(0, 4)} subtitle={t("featuredEyebrow")} title={t("featuredTitle")} whatsapp={settings.whatsapp} />
-        <ProductGrid language={language} products={desktops} subtitle={t("desktopEyebrow")} title={t("desktopTitle")} whatsapp={settings.whatsapp} action={false} />
-        <ProductGrid language={language} products={latest} subtitle={t("latestEyebrow")} title={t("latestTitle")} whatsapp={settings.whatsapp} />
+        <section id="categories" className="content-section categories-section"><div className="section-heading"><div><span className="section-eyebrow">{t("categoriesEyebrow")}</span><h2>{t("categoryTitle")}</h2></div><span className="section-index">01 <i /> {String(categories.length).padStart(2, "0")}</span></div><div className="category-grid">{categories.map((name, index) => { const meta = categoryMeta[name]; const Icon = meta?.icon || Cpu; const description = meta?.description[language] || (language === "ar" ? "اكتشف منتجات هذه الفئة" : language === "fr" ? "Découvrez cette catégorie" : "Explore this category"); return <Link className={`category-card category-card-${index + 1}`} key={name} href={`/products?category=${encodeURIComponent(name)}`}><div className="category-icon"><Icon size={21} /></div><div className="category-copy"><h3>{categoryLabel(name, language)}</h3><p>{description}</p><span>{String(categoryCounts[index]).padStart(2, "0")} {language === "ar" ? "منتج" : language === "fr" ? "produits" : "items"}</span></div><ArrowUpLeft className="category-arrow" size={17} /></Link>; })}</div></section>
+        <ProductGrid language={language} products={featuredLaptops.length ? featuredLaptops : products.filter((product) => product.category === "Laptops").slice(0, 4)} subtitle={t("featuredEyebrow")} title={t("featuredTitle")} whatsapp={waNumber} />
+        <ProductGrid language={language} products={desktops} subtitle={t("desktopEyebrow")} title={t("desktopTitle")} whatsapp={waNumber} action={false} />
+        <ProductGrid language={language} products={latest} subtitle={t("latestEyebrow")} title={t("latestTitle")} whatsapp={waNumber} />
         <section id="offers" className="offer-banner content-section"><div className="offer-orb" /><div className="offer-copy"><span className="section-eyebrow">{t("offersEyebrow")}</span><h2>{t("offersTitle")}</h2><p>{language === "ar" ? "ترقية ذكية، وعرض يستحق الفرصة." : language === "fr" ? "Un choix malin, une offre à saisir." : "A smart upgrade, at a price worth a look."}</p><Link className="button button-primary" href="/products?offers=true">{t("offerCta")} <ArrowLeft size={16} /></Link></div><div className="offer-product-stack">{offers.slice(0, 3).map((item, index) => <Link href={`/products/${item.slug}`} className={`offer-product offer-product-${index + 1}`} key={item.id}><Image src={item.image} alt={item.name} width={400} height={240} sizes="(max-width:760px) 30vw, 16vw" loading="lazy" unoptimized /><span>{item.name}</span><strong>{money(item.price)}</strong></Link>)}</div><div className="offer-watermark">{t("offers")}</div></section>
         <section className="why-section content-section">
           <div className="section-heading"><div><span className="section-eyebrow">{t("whyEyebrow")}</span><h2>{t("whyTitle")}</h2></div></div>
@@ -491,9 +559,8 @@ export function Storefront({
             <article><span><Truck size={21} /></span><h3>{t("whyThreeTitle")}</h3><p>{t("whyThreeText")}</p></article>
           </div>
         </section>
-        <section className="newsletter"><div className="newsletter-icon"><Zap size={23} /></div><div className="newsletter-copy"><h2>{t("newsletterTitle")}</h2><p>{t("newsletterText")}</p></div><form onSubmit={(event) => { event.preventDefault(); window.alert(language === "ar" ? "شكراً لاشتراكك!" : language === "fr" ? "Merci pour votre inscription !" : "Thanks for subscribing!"); }}><input type="email" placeholder={t("emailPlaceholder")} required /><button className="button button-primary" type="submit">{t("subscribe")} <ArrowLeft size={15} /></button></form></section>
       </main>
-      <Footer language={language} storeName={settings.storeName} whatsapp={settings.whatsapp} logo={settings.logo} />
+      <Footer language={language} storeName={settings.storeName} whatsapp={waNumber} logo={settings.logo} />
     </div>
   );
 }
@@ -508,19 +575,20 @@ function WhatsAppIcon() {
 export function Footer({ language, storeName, whatsapp, logo = "" }: { language: Language; storeName: string; whatsapp: string; logo?: string }) {
   const t = (key: keyof typeof copy.en) => translate(language, key);
   const whatsappLabel = language === "ar" ? "واتساب" : "WhatsApp";
+  const waNumber = normalizeWhatsAppNumber(whatsapp);
   return <footer className="site-footer">
     <div className="footer-main">
       <div className="footer-brand">
         <div className="footer-logo"><Image className="brand-image" src={logo || defaultSettings.logo} alt="" width={42} height={42} unoptimized /><strong>{storeName}</strong></div>
         <p>{t("footerText")}</p>
-        <a className="footer-whatsapp" href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer"><Headphones size={16} /> {t("contactUs")} <ArrowUpLeft size={15} /></a>
+        <a className="footer-whatsapp" href={`https://wa.me/${waNumber}`} target="_blank" rel="noreferrer"><Headphones size={16} /> {t("contactUs")} <ArrowUpLeft size={15} /></a>
       </div>
       <div className="footer-links"><h4>{t("quickLinks")}</h4><Link href="/">{t("home")}</Link><Link href="/products">{t("catalog")}</Link><Link href="/#categories">{t("categories")}</Link><Link href="/#offers">{t("offers")}</Link></div>
-      <div className="footer-links"><h4>{t("support")}</h4><a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer">{t("contactUs")}</a><span>{t("warranty")}</span><span>{t("delivery")}</span></div>
-      <div className="footer-note"><span className="footer-note-icon"><ShieldCheck /></span><strong>{t("secureShopping")}</strong><p>{t("delivery")}</p></div>
+      <div className="footer-links"><h4>{t("support")}</h4><a href={`https://wa.me/${waNumber}`} target="_blank" rel="noreferrer">{t("contactUs")}</a><span>{t("warranty")}</span><span>{t("delivery")}</span><span>{t("exchange")}</span></div>
+      <div className="footer-note"><span className="footer-note-icon"><ShieldCheck /></span><strong>{t("secureShopping")}</strong><p>{t("deliveryDetail")}</p></div>
     </div>
     <div className="footer-bottom"><span>© {new Date().getFullYear()} {storeName}. {t("rights")}</span><span className="footer-made">{t("madeFor")} <Sparkles size={13} /></span></div>
-    <a className="whatsapp-float" href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer" dir={language === "ar" ? "rtl" : "ltr"} aria-label={whatsappLabel} title={whatsappLabel}>
+    <a className="whatsapp-float" href={`https://wa.me/${waNumber}`} target="_blank" rel="noreferrer" dir={language === "ar" ? "rtl" : "ltr"} aria-label={whatsappLabel} title={whatsappLabel}>
       <WhatsAppIcon /><span>{whatsappLabel}</span>
     </a>
   </footer>;
@@ -537,13 +605,19 @@ export function ProductCatalog({
 }) {
   const [language, setLanguage] = useState<Language>("ar");
   const [products, setProducts] = useState(initialProducts);
+  const catalogMaxPrice = useMemo(
+    () => Math.max(35000, ...products.map((product) => Math.ceil(product.price / 500) * 500)),
+    [products],
+  );
   const [search, setSearch] = useState(searchParams.q || "");
   const [category, setCategory] = useState(searchParams.category || "");
+  const [offersOnly, setOffersOnly] = useState(searchParams.offers === "true");
   const [brand, setBrand] = useState("");
   const [processor, setProcessor] = useState("");
   const [ram, setRam] = useState("");
   const [storage, setStorage] = useState("");
-  const [maxPrice, setMaxPrice] = useState(35000);
+  const [maxPriceOverride, setMaxPriceOverride] = useState<number | null>(null);
+  const maxPrice = maxPriceOverride ?? catalogMaxPrice;
   const [sort, setSort] = useState("featured");
   const [settings, setSettings] = useState(initialSettings);
   useEffect(() => {
@@ -561,20 +635,30 @@ export function ProductCatalog({
     document.documentElement.style.setProperty("--accent-bright", settings.accentColor);
   }, [settings.accentColor]);
   const t = (key: keyof typeof copy.en) => translate(language, key);
+  const waNumber = normalizeWhatsAppNumber(settings.whatsapp);
   const distinct = (key: keyof StoreProduct) => [...new Set(products.map((product) => String(product[key])).filter((value) => value && value !== "—"))];
+  const resetAllFilters = () => {
+    setSearch("");
+    setCategory("");
+    setOffersOnly(false);
+    setBrand("");
+    setProcessor("");
+    setRam("");
+    setStorage("");
+    setMaxPriceOverride(null);
+  };
   const filtered = useMemo(() => {
     const result = products.filter((p) => {
-      const queryMatch = `${p.name} ${p.brand} ${p.processor} ${p.category} ${p.ram} ${p.storage}`.toLowerCase().includes(search.toLowerCase());
-      return queryMatch && (!category || p.category === category) && (!brand || p.brand === brand) && (!processor || p.processor === processor) && (!ram || p.ram === ram) && (!storage || p.storage === storage) && p.price <= maxPrice && (searchParams.offers !== "true" || Boolean(p.oldPrice && p.oldPrice > p.price));
+      const queryMatch = `${p.name} ${p.brand} ${p.processor} ${p.category} ${p.ram} ${p.storage}`.toLowerCase().includes(search.trim().toLowerCase());
+      return queryMatch && (!category || p.category === category) && (!brand || p.brand === brand) && (!processor || p.processor === processor) && (!ram || p.ram === ram) && (!storage || p.storage === storage) && p.price <= maxPrice && (!offersOnly || Boolean(p.oldPrice && p.oldPrice > p.price));
     });
     if (sort === "low") result.sort((a, b) => a.price - b.price);
     if (sort === "high") result.sort((a, b) => b.price - a.price);
-    if (sort === "newest") result.reverse();
     if (sort === "featured") result.sort((a, b) => Number(b.featured) - Number(a.featured));
     return result;
-  }, [products, search, category, brand, processor, ram, storage, maxPrice, sort, searchParams.offers]);
+  }, [products, search, category, brand, processor, ram, storage, maxPrice, sort, offersOnly]);
   const options = (label: string, value: string, onChange: (value: string) => void, items: string[]) => <label className="filter-select"><span>{label}</span><select value={value} onChange={(event) => onChange(event.target.value)}><option value="">{t("all")}</option>{items.map((item) => <option value={item} key={item}>{label === t("category") ? categoryLabel(item, language) : item}</option>)}</select></label>;
-  return <div dir={language === "ar" ? "rtl" : "ltr"} className="storefront"><StoreHeader language={language} setLanguage={(value) => { setLanguage(value); localStorage.setItem("pcstore-language", value); document.documentElement.lang = value; document.documentElement.dir = value === "ar" ? "rtl" : "ltr"; }} storeName={settings.storeName} whatsapp={settings.whatsapp} logo={settings.logo} /><main className="catalog-page"><div className="catalog-heading"><div><span className="section-eyebrow">{t("searchResults")}</span><h1>{search ? `${t("searchResults")}: ${search}` : t("catalogTitle")}</h1><p>{filtered.length} {t("results")}</p></div><Link className="catalog-back" href="/">{t("home")} <ArrowRight size={15} /></Link></div><div className="catalog-layout"><aside className="filter-panel"><div className="filter-title"><span><Search size={16} /> {t("filters")}</span><button onClick={() => { setSearch(""); setCategory(""); setBrand(""); setProcessor(""); setRam(""); setStorage(""); setMaxPrice(35000); }}>×</button></div><label className="filter-search"><Search size={16} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("search")} /></label>{options(t("category"), category, setCategory, distinct("category"))}{options(t("brand"), brand, setBrand, distinct("brand"))}{options(t("processor"), processor, setProcessor, distinct("processor"))}{options(t("ram"), ram, setRam, distinct("ram"))}{options(t("storage"), storage, setStorage, distinct("storage"))}<label className="price-filter"><span>{t("price")} <b>{money(maxPrice)}</b></span><input type="range" min="1000" max="35000" step="500" value={maxPrice} onChange={(event) => setMaxPrice(Number(event.target.value))} /></label><div className="filter-reassurance"><ShieldCheck size={17} /><span>{t("secureShopping")}</span></div></aside><section className="catalog-results"><div className="catalog-toolbar"><span>{filtered.length} {t("results")}</span><label>{t("sort")}<select value={sort} onChange={(event) => setSort(event.target.value)}><option value="featured">{t("sortFeatured")}</option><option value="low">{t("sortLow")}</option><option value="high">{t("sortHigh")}</option><option value="newest">{t("sortNewest")}</option></select><ChevronDown size={14} /></label></div>{filtered.length ? <div className="product-grid catalog-grid">{filtered.map((product) => <ProductCard key={product.id} product={product} language={language} whatsapp={settings.whatsapp} />)}</div> : <div className="no-results"><Search size={30} /><h2>{t("noResults")}</h2><button className="button button-outline" onClick={() => { setSearch(""); setCategory(""); setBrand(""); setProcessor(""); setRam(""); setStorage(""); }}>{t("filters")}: {t("all")}</button></div>}</section></div></main><Footer language={language} storeName={settings.storeName} whatsapp={settings.whatsapp} logo={settings.logo} /></div>;
+  return <div dir={language === "ar" ? "rtl" : "ltr"} className="storefront"><StoreHeader language={language} setLanguage={(value) => { setLanguage(value); localStorage.setItem("pcstore-language", value); document.documentElement.lang = value; document.documentElement.dir = value === "ar" ? "rtl" : "ltr"; }} storeName={settings.storeName} whatsapp={waNumber} logo={settings.logo} /><main className="catalog-page"><div className="catalog-heading"><div><span className="section-eyebrow">{t("searchResults")}</span><h1>{search ? `${t("searchResults")}: ${search}` : t("catalogTitle")}</h1><p>{filtered.length} {t("results")}</p></div><Link className="catalog-back" href="/">{t("home")} <ArrowRight size={15} /></Link></div><div className="catalog-layout"><aside className="filter-panel"><div className="filter-title"><span><Search size={16} /> {t("filters")}</span><button type="button" onClick={resetAllFilters} aria-label={t("resetFilters")}>×</button></div><label className="filter-search"><Search size={16} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("search")} /></label>{options(t("category"), category, setCategory, distinct("category"))}{options(t("brand"), brand, setBrand, distinct("brand"))}{options(t("processor"), processor, setProcessor, distinct("processor"))}{options(t("ram"), ram, setRam, distinct("ram"))}{options(t("storage"), storage, setStorage, distinct("storage"))}<label className="filter-checkbox"><input type="checkbox" checked={offersOnly} onChange={(event) => setOffersOnly(event.target.checked)} /><span>{t("offersOnly")}</span></label><label className="price-filter"><span>{t("price")} <b>{money(maxPrice)}</b></span><input type="range" min="500" max={catalogMaxPrice} step="500" value={maxPrice} onChange={(event) => setMaxPriceOverride(Number(event.target.value))} /></label><div className="filter-reassurance"><ShieldCheck size={17} /><span>{t("warranty")}</span></div></aside><section className="catalog-results"><div className="catalog-toolbar"><span>{filtered.length} {t("results")}</span><label>{t("sort")}<select value={sort} onChange={(event) => setSort(event.target.value)}><option value="featured">{t("sortFeatured")}</option><option value="low">{t("sortLow")}</option><option value="high">{t("sortHigh")}</option><option value="newest">{t("sortNewest")}</option></select><ChevronDown size={14} /></label></div>{filtered.length ? <div className="product-grid catalog-grid">{filtered.map((product) => <ProductCard key={product.id} product={product} language={language} whatsapp={waNumber} />)}</div> : <div className="no-results"><Search size={30} /><h2>{t("noResults")}</h2><button type="button" className="button button-outline" onClick={resetAllFilters}>{t("resetFilters")}</button></div>}</section></div></main><Footer language={language} storeName={settings.storeName} whatsapp={waNumber} logo={settings.logo} /></div>;
 }
 
 export function ProductDetail({
@@ -587,6 +671,8 @@ export function ProductDetail({
   const [language, setLanguage] = useState<Language>("ar");
   const [settings, setSettings] = useState(initialSettings);
   const [activeTab, setActiveTab] = useState<"specs" | "description">("specs");
+  const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
+  const imageSrc = failedImageUrl === product.image ? defaultSettings.logo : product.image || defaultSettings.logo;
   useEffect(() => {
     queueMicrotask(() => {
       const lang = readLanguage(); setLanguage(lang);
@@ -595,7 +681,20 @@ export function ProductDetail({
     fetch("/api/settings", { cache: "no-store" }).then((response) => response.json()).then((data) => setSettings({ ...defaultSettings, ...data })).catch((error) => console.error("Could not load store settings.", error));
   }, []);
   const t = (key: keyof typeof copy.en) => translate(language, key);
-  const specRows: Array<[keyof typeof copy.en, string]> = [["brand", product.brand], ["category", categoryLabel(product.category, language)], ["processor", product.processor], ["ram", product.ram], ["storage", product.storage], ["graphics", product.graphics], ["display", product.display]];
+  const waNumber = normalizeWhatsAppNumber(settings.whatsapp);
+  const isAvailable = product.available && product.stock > 0;
+  const specRows: Array<[keyof typeof copy.en, string]> = (
+    [
+      ["brand", product.brand],
+      ["category", categoryLabel(product.category, language)],
+      ["processor", product.processor],
+      ["ram", product.ram],
+      ["storage", product.storage],
+      ["graphics", product.graphics],
+      ["display", product.display],
+      ["availabilityLabel", `${isAvailable ? t("inStock") : t("outOfStock")} (${product.stock})`],
+    ] as Array<[keyof typeof copy.en, string]>
+  ).filter(([, value]) => Boolean(value && value.trim() && value.trim() !== "—"));
   const message = `${t("WhatsAppMessage")} ${product.name} — ${money(product.price)}`;
   useEffect(() => {
     document.documentElement.style.setProperty("--accent", settings.accentColor);
@@ -606,5 +705,5 @@ export function ProductDetail({
       icon.href = settings.favicon;
     }
   }, [settings.accentColor, settings.favicon]);
-  return <div dir={language === "ar" ? "rtl" : "ltr"} className="storefront"><StoreHeader language={language} setLanguage={(value) => { setLanguage(value); localStorage.setItem("pcstore-language", value); document.documentElement.lang = value; document.documentElement.dir = value === "ar" ? "rtl" : "ltr"; }} storeName={settings.storeName} whatsapp={settings.whatsapp} logo={settings.logo} /><main className="detail-page"><Link className="back-link" href="/products"><ChevronRight size={16} /> {t("back")}</Link><div className="detail-grid"><div className="detail-image"><Image src={product.image} alt={product.name} width={1100} height={850} sizes="(max-width: 760px) 90vw, 50vw" priority unoptimized />{product.demo && <span className="detail-demo"><span />{t("demo")}</span>}{product.oldPrice && <span className="product-badge detail-badge">{t("promo")}</span>}</div><div className="detail-info"><span className="detail-brand">{product.brand} <span>·</span> {categoryLabel(product.category, language)}</span><h1>{product.name}</h1><p className="detail-short">{localizedDescription(product, language)}</p><div className="detail-price">{money(product.price)} {product.oldPrice && <del>{money(product.oldPrice)}</del>}</div><div className="detail-availability"><span className={product.available && product.stock > 0 ? "status-dot" : "status-dot status-off"} />{product.available && product.stock > 0 ? t("inStock") : t("outOfStock")} <span>·</span> {t("stock")}: {product.stock}</div><a className="button button-whatsapp" href={`https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer"><Headphones size={18} />{t("whatsapp")}</a>{product.demo && <p className="detail-demo-notice"><ShieldCheck size={15} />{t("demoNotice")}</p>}</div></div><section className="detail-more"><div className="detail-tabs"><button className={activeTab === "specs" ? "active" : ""} onClick={() => setActiveTab("specs")}>{t("specs")}</button><button className={activeTab === "description" ? "active" : ""} onClick={() => setActiveTab("description")}>{t("description")}</button></div>{activeTab === "specs" ? <div className="spec-table">{specRows.map(([label, value]) => <div className="spec-row" key={label}><span>{t(label)}</span><strong>{value || "—"}</strong></div>)}</div> : <p className="detail-description">{localizedDescription(product, language)}</p>}</section></main><Footer language={language} storeName={settings.storeName} whatsapp={settings.whatsapp} logo={settings.logo} /></div>;
+  return <div dir={language === "ar" ? "rtl" : "ltr"} className="storefront"><StoreHeader language={language} setLanguage={(value) => { setLanguage(value); localStorage.setItem("pcstore-language", value); document.documentElement.lang = value; document.documentElement.dir = value === "ar" ? "rtl" : "ltr"; }} storeName={settings.storeName} whatsapp={waNumber} logo={settings.logo} /><main className="detail-page"><Link className="back-link" href="/products"><ChevronRight size={16} /> {t("back")}</Link><div className="detail-grid"><div className="detail-image"><Image src={imageSrc} alt={product.name} width={1100} height={850} sizes="(max-width: 760px) 90vw, 50vw" priority unoptimized onError={() => setFailedImageUrl(product.image)} />{product.demo && <span className="detail-demo"><span />{t("demo")}</span>}{product.oldPrice && <span className="product-badge detail-badge">{t("promo")}</span>}</div><div className="detail-info"><span className="detail-brand">{product.brand} <span>·</span> {categoryLabel(product.category, language)}</span><h1>{product.name}</h1><p className="detail-short">{localizedDescription(product, language)}</p><div className="detail-price">{money(product.price)} {product.oldPrice && <del>{money(product.oldPrice)}</del>}</div><div className="detail-availability"><span className={isAvailable ? "status-dot" : "status-dot status-off"} />{isAvailable ? t("inStock") : t("outOfStock")} <span>·</span> {t("stock")}: {product.stock}</div><a className="button button-whatsapp" href={`https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer"><Headphones size={18} />{t("whatsapp")}</a><div className="detail-assurances"><div><ShieldCheck size={16} /><span><strong>{t("warranty")}</strong><small>{t("warrantyDetail")}</small></span></div><div><Truck size={16} /><span><strong>{t("delivery")}</strong><small>{t("deliveryDetail")}</small></span></div><div><Headphones size={16} /><span><strong>{t("exchange")}</strong><small>{t("exchangeDetail")}</small></span></div></div>{product.demo && <p className="detail-demo-notice"><ShieldCheck size={15} />{t("demoNotice")}</p>}</div></div><section className="detail-more"><div className="detail-tabs"><button className={activeTab === "specs" ? "active" : ""} onClick={() => setActiveTab("specs")}>{t("specs")}</button><button className={activeTab === "description" ? "active" : ""} onClick={() => setActiveTab("description")}>{t("description")}</button></div>{activeTab === "specs" ? <div className="spec-table">{specRows.map(([label, value]) => <div className="spec-row" key={label}><span>{t(label)}</span><strong>{value}</strong></div>)}</div> : <p className="detail-description">{product.description}</p>}</section></main><Footer language={language} storeName={settings.storeName} whatsapp={waNumber} logo={settings.logo} /></div>;
 }

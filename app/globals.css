@@ -111,7 +111,7 @@ html[data-theme="light"] .main-nav a + a::before { background: rgba(11,11,11,.18
 .why-grid h3 { margin: 15px 0 7px; font-size: 13px; font-weight: 650; }
 .why-grid p { max-width: 330px; margin: 0; color: var(--muted); font-size: 10px; line-height: 1.8; }
 .trust-strip { max-width: 1250px; margin: 0 auto; min-height: 82px; padding: 0 6%; display: grid; grid-template-columns: repeat(4,1fr); align-items: center; border-bottom: 1px solid var(--border); }
-.trust-strip>div { display: flex; align-items: center; justify-content: center; gap: 10px; color: #b4b4b4; font-size: 10px; }
+.trust-strip>div { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--muted); font-size: 10px; }
 .trust-strip svg { width: 17px; height: 17px; color: var(--accent); stroke-width: 1.7; }
 .content-section { max-width: 1280px; margin: auto; padding: 80px 5.5%; }
 .section-heading { display: flex; justify-content: space-between; align-items: end; margin-bottom: 27px; }
@@ -164,7 +164,7 @@ html[data-theme="light"] .main-nav a + a::before { background: rgba(11,11,11,.18
 .offer-banner::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(circle at 79% 46%,rgba(230,0,18,.12),transparent 34%); pointer-events: none; }
 .offer-orb { position: absolute; width: 240px; height: 240px; border-radius: 50%; right: 27%; top: -120px; border: 1px solid rgba(230,0,18,.18); box-shadow: 0 0 0 25px rgba(230,0,18,.025),0 0 0 55px rgba(230,0,18,.02); }
 .offer-copy { position: relative; z-index: 2; max-width: 350px; }
-.offer-copy h2 { font-size: 27px; }
+.offer-copy h2 { color: #FFFFFF; font-size: 27px; }
 .offer-copy p { color: #a5a5a5; font-size: 11px; line-height: 1.8; margin: 10px 0 18px; }
 .offer-copy .button { min-height: 38px; }
 .offer-product-stack { position: relative; z-index: 1; width: 52%; height: 190px; display: flex; justify-content: center; align-items: center; }
@@ -235,7 +235,7 @@ html[data-theme="light"] .main-nav a + a::before { background: rgba(11,11,11,.18
 .catalog-heading { display: flex; justify-content: space-between; align-items: end; margin-bottom: 31px; }
 .catalog-heading h1 { margin: 8px 0 4px; font-size: 29px; letter-spacing: -.035em; }
 .catalog-heading p { margin: 0; color: var(--muted); font-size: 10px; }
-.catalog-back { color: #a2a2a2; display: flex; align-items: center; gap: 7px; font-size: 10px; }
+.catalog-back { color: var(--muted); display: flex; align-items: center; gap: 7px; font-size: 10px; }
 .catalog-layout { display: grid; grid-template-columns: 225px 1fr; gap: 25px; align-items: start; }
 .filter-panel { padding: 16px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); }
 .filter-title { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
@@ -247,11 +247,13 @@ html[data-theme="light"] .main-nav a + a::before { background: rgba(11,11,11,.18
 .filter-select>span { display: block; margin-bottom: 8px; font-size: 10px; font-weight: 600; }
 .filter-select select,.catalog-toolbar select { width: 100%; height: 34px; padding: 0 9px; border-radius: 4px; border: 1px solid var(--border); outline: none; background: var(--bg-soft); color: var(--muted); font-size: 9px; }
 .filter-select option,.catalog-toolbar option { background: var(--surface); color: var(--text); }
+.filter-checkbox { display: flex; align-items: center; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--border); color: var(--text); font-size: 10px; font-weight: 600; cursor: pointer; }
+.filter-checkbox input { accent-color: var(--accent); width: 15px; height: 15px; margin: 0; }
 .price-filter { display: block; padding: 15px 0 10px; }
 .price-filter>span { display: flex; justify-content: space-between; margin-bottom: 12px; color: var(--muted); font-size: 10px; }
 .price-filter b { color: var(--text); font-weight: 600; }
 .price-filter input { width: 100%; accent-color: var(--accent); }
-.filter-reassurance { margin-top: 8px; padding: 10px; display: flex; align-items: center; gap: 8px; background: rgba(230,0,18,.07); border-radius: 5px; color: #a6a6a6; font-size: 9px; }
+.filter-reassurance { margin-top: 8px; padding: 10px; display: flex; align-items: center; gap: 8px; background: rgba(230,0,18,.07); border-radius: 5px; color: var(--muted); font-size: 9px; }
 .filter-reassurance svg { color: #e60012; }
 .catalog-toolbar { height: 39px; margin-bottom: 13px; display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 10px; }
 .catalog-toolbar label { display: flex; align-items: center; gap: 8px; position: relative; }
@@ -283,6 +285,12 @@ html[data-theme="light"] .main-nav a + a::before { background: rgba(11,11,11,.18
 .status-dot.status-off { background: var(--danger); box-shadow: none; }
 .button-whatsapp { margin-top: 22px; min-width: 205px; color: #FFFFFF; background: var(--accent); border: 0; }
 .button-whatsapp:hover { background: #C80010; box-shadow: 0 7px 22px rgba(230,0,18,.2); }
+.detail-assurances { margin-top: 18px; display: grid; gap: 9px; }
+.detail-assurances>div { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.detail-assurances svg { color: var(--accent); flex: 0 0 auto; margin-top: 2px; }
+.detail-assurances span { display: flex; flex-direction: column; gap: 3px; }
+.detail-assurances strong { color: var(--text); font-size: 10px; font-weight: 620; }
+.detail-assurances small { color: var(--muted); font-size: 9px; line-height: 1.65; }
 .detail-demo-notice { display: flex; align-items: flex-start; gap: 7px; margin-top: 17px; color: #939393; font-size: 9px; line-height: 1.7; }
 .detail-demo-notice svg { color: #e60012; flex: 0 0 auto; }
 .detail-more { max-width: 840px; margin: 58px auto 0; }
@@ -639,6 +647,7 @@ html[data-theme="light"] .button-outline:hover { border-color: #E60012; backgrou
   .filter-title,.filter-search { grid-column: 1/-1; }
   .filter-search { margin: 10px 0; }
   .filter-select { padding: 8px 0; }
+  .filter-checkbox { grid-column: 1/-1; padding: 10px 0; }
   .price-filter { grid-column: 1/-1; }
   .filter-reassurance { display: none; }
   .catalog-grid .product-visual { height: 145px; }
