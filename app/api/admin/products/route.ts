@@ -1,7 +1,11 @@
+import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { isValidImageReference } from "@/lib/store-data";
+
+export const dynamic = "force-dynamic";
 
 const schema = z.object({
   name: z.string().trim().min(2).max(160),
@@ -19,7 +23,7 @@ const schema = z.object({
   featured: z.boolean().default(false),
   badge: z.string().max(40).nullable().default(null),
   description: z.string().trim().min(5).max(4000),
-  image: z.string().trim().min(1).max(600),
+  image: z.string().trim().min(1).max(2000).refine(isValidImageReference, { message: "Enter a valid image URL or upload an image." }),
 });
 
 export async function GET() {
@@ -50,5 +54,8 @@ export async function POST(request: NextRequest) {
   let suffix = 2;
   while (await prisma.product.findUnique({ where: { slug } })) slug = `${base}-${suffix++}`;
   const product = await prisma.product.create({ data: { ...data, slug, demo: false } });
+  revalidatePath("/");
+  revalidatePath("/products");
+  revalidatePath("/products/[slug]", "page");
   return NextResponse.json(product, { status: 201 });
 }

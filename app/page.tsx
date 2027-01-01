@@ -1,6 +1,19 @@
 import { Storefront } from "@/components/Storefront";
-import { demoProducts } from "@/lib/demo-products";
+import { getStoreCategories, getStoreProducts, getStoreSettings } from "@/lib/store-data";
 
-export default function Home() {
-  return <Storefront initialProducts={demoProducts} />;
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const [products, categories, settings] = await Promise.all([
+    getStoreProducts(),
+    getStoreCategories(),
+    getStoreSettings(),
+  ]);
+  return (
+    <Storefront
+      initialProducts={products}
+      initialCategories={categories}
+      initialSettings={settings}
+    />
+  );
 }

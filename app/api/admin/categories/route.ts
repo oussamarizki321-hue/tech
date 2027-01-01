@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
@@ -10,6 +11,8 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: "Enter a category name." }, { status: 400 });
   try {
     const category = await prisma.category.create({ data: { name: parsed.data.name } });
+    revalidatePath("/");
+    revalidatePath("/products");
     return NextResponse.json(category, { status: 201 });
   } catch (error: unknown) {
     if (isPrismaKnownError(error, "P2002")) {
@@ -29,6 +32,8 @@ export async function DELETE(request: NextRequest) {
   if (inUse) return NextResponse.json({ error: "Move or delete products in this category first." }, { status: 409 });
   try {
     await prisma.category.delete({ where: { name } });
+    revalidatePath("/");
+    revalidatePath("/products");
     return NextResponse.json({ ok: true });
   } catch (error: unknown) {
     if (isPrismaKnownError(error, "P2025")) {

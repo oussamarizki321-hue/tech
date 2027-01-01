@@ -53,7 +53,7 @@ export const defaultSettings = {
   favicon: "/favicon-32x32.png",
   heroTitle: "اكتشف التكنولوجيا التي تناسبك",
   heroSubtitle: "اختيارات مدروسة، أداء موثوق، وتجربة تسوّق أسهل.",
-  heroBackground: "",
+  heroBackground: "/images/hero-main.jpg",
   accentColor: "#E60012",
 };
 

@@ -178,6 +178,12 @@ const translations: Record<string, Partial<Record<Language, string>>> = {
   "Could not add category.": { ar: "تعذر إضافة الفئة.", fr: "Impossible d’ajouter la catégorie." },
   "Could not remove category.": { ar: "تعذر حذف الفئة.", fr: "Impossible de supprimer la catégorie." },
   "Could not update password.": { ar: "تعذر تحديث كلمة المرور.", fr: "Impossible de modifier le mot de passe." },
+  "Upload a JPG, PNG, WebP or AVIF image under 4 MB.": { ar: "ارفع صورة JPG أو PNG أو WebP أو AVIF بحجم أقل من 4 ميغابايت.", fr: "Importez une image JPG, PNG, WebP ou AVIF de moins de 4 Mo." },
+  "Image uploaded. Click Save changes to apply.": { ar: "تم رفع الصورة. اضغط حفظ التغييرات لتطبيقها على المتجر.", fr: "Image importée. Cliquez sur Enregistrer pour l'appliquer." },
+  "Enter a valid image URL (https://...) or upload an image.": { ar: "أدخل رابط صورة صالح (https://...) أو ارفع صورة من جهازك.", fr: "Saisissez une URL d'image valide (https://...) ou importez une image." },
+  "Could not load image preview from this URL.": { ar: "تعذر تحميل معاينة الصورة من هذا الرابط.", fr: "Impossible de charger l'aperçu depuis cette URL." },
+  "Reset default": { ar: "استعادة الافتراضي", fr: "Réinitialiser" },
+  "Live preview": { ar: "معاينة مباشرة", fr: "Aperçu en direct" },
 };
 
 export function translateAdmin(language: Language, text: string) {

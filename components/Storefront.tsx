@@ -218,7 +218,7 @@ function ProductCard({ product, language, whatsapp }: { product: StoreProduct; l
     <article className="product-card">
       <Link href={`/products/${product.slug}`} className="product-visual" aria-label={`${t("seeDetails")}: ${product.name}`}>
         <Image src={product.image} alt={product.name} width={900} height={620} sizes="(max-width: 760px) 50vw, (max-width: 1080px) 50vw, 25vw" loading="lazy" unoptimized />
-        <span className="demo-tag"><span />{t("demo")}</span>
+        {product.demo && <span className="demo-tag"><span />{t("demo")}</span>}
         {badgeLabel && <span className="product-badge">{badgeLabel}</span>}
         <span className="card-arrow"><ArrowUpLeft size={17} /></span>
       </Link>
@@ -329,7 +329,7 @@ export function StoreHeader({ language, setLanguage, storeName, whatsapp, logo =
           <form className="search-bar" onSubmit={submitSearch}>
             <Search size={18} />
             <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("search")} aria-label={t("search")} />
-            <button type="submit" className="search-enter"><ArrowLeft size={16} /></button>
+            <button type="submit" className="search-enter" aria-label={t("search")}><ArrowLeft size={16} /></button>
           </form>
           <div className="header-actions">
             <label className="language-select" aria-label={t("language")}>
@@ -390,11 +390,19 @@ function ProductGrid({ products, language, title, subtitle, whatsapp, action = t
   return <section className="content-section product-section"><div className="section-heading"><div><span className="section-eyebrow">{subtitle}</span><h2>{title}</h2></div>{action && <Link className="text-link" href="/products">{t("viewAll")} <ChevronLeft size={16} /></Link>}</div><div className="product-grid">{products.slice(0, 4).map((product) => <ProductCard key={product.id} product={product} language={language} whatsapp={whatsapp} />)}</div></section>;
 }
 
-export function Storefront({ initialProducts }: { initialProducts: StoreProduct[] }) {
+export function Storefront({
+  initialProducts,
+  initialCategories = defaultCategories,
+  initialSettings = defaultSettings,
+}: {
+  initialProducts: StoreProduct[];
+  initialCategories?: string[];
+  initialSettings?: typeof defaultSettings;
+}) {
   const [language, setLanguage] = useState<Language>("ar");
   const [products, setProducts] = useState(initialProducts);
-  const [categories, setCategories] = useState(defaultCategories);
-  const [settings, setSettings] = useState(defaultSettings);
+  const [categories, setCategories] = useState(initialCategories);
+  const [settings, setSettings] = useState(initialSettings);
   const t = (key: keyof typeof copy.en) => translate(language, key);
   const dir = language === "ar" ? "rtl" : "ltr";
   useEffect(() => {
@@ -404,7 +412,11 @@ export function Storefront({ initialProducts }: { initialProducts: StoreProduct[
       document.documentElement.lang = lang;
       document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     });
-    Promise.all([fetch("/api/products").then((r) => r.json()), fetch("/api/settings").then((r) => r.json()), fetch("/api/categories").then((r) => r.json())])
+    Promise.all([
+      fetch("/api/products", { cache: "no-store" }).then((r) => r.json()),
+      fetch("/api/settings", { cache: "no-store" }).then((r) => r.json()),
+      fetch("/api/categories", { cache: "no-store" }).then((r) => r.json()),
+    ])
       .then(([productData, settingData, categoryData]) => {
         if (Array.isArray(productData.products) && productData.products.length) setProducts(productData.products);
         setSettings({ ...defaultSettings, ...settingData });
@@ -449,19 +461,11 @@ export function Storefront({ initialProducts }: { initialProducts: StoreProduct[
       <StoreHeader language={language} setLanguage={setLanguage} storeName={settings.storeName} whatsapp={settings.whatsapp} logo={settings.logo} />
       <main>
         <section className="hero">
-          <picture className="hero-picture">
-            {!settings.heroBackground && <source media="(max-width: 760px)" srcSet="/images/hero-mobile.webp" />}
-            <Image
-              className="hero-image"
-              src={settings.heroBackground || "/images/hero-desktop.webp"}
-              alt=""
-              fill
-              priority
-              sizes="100vw"
-              unoptimized
-            />
-          </picture>
-          {!settings.heroBackground && <div className="hero-laptop-wrap"><Image className="hero-laptop" src="/images/hero-laptop.webp" alt="" fill sizes="(max-width: 760px) 70vw, 36vw" unoptimized /></div>}
+          <div
+            className="hero-bg"
+            aria-hidden="true"
+            style={{ backgroundImage: `url("${settings.heroBackground || defaultSettings.heroBackground}")` }}
+          />
           <div className="hero-overlay" />
           <div className="hero-content">
             <span className="hero-eyebrow"><span className="eyebrow-line" />{t("heroEyebrow")}</span>
@@ -516,13 +520,21 @@ export function Footer({ language, storeName, whatsapp, logo = "" }: { language:
       <div className="footer-note"><span className="footer-note-icon"><ShieldCheck /></span><strong>{t("secureShopping")}</strong><p>{t("delivery")}</p></div>
     </div>
     <div className="footer-bottom"><span>© {new Date().getFullYear()} {storeName}. {t("rights")}</span><span className="footer-made">{t("madeFor")} <Sparkles size={13} /></span></div>
-    <a className="whatsapp-float" href="https://wa.me/212602318801" target="_blank" rel="noreferrer" dir={language === "ar" ? "rtl" : "ltr"} aria-label={whatsappLabel} title={whatsappLabel}>
+    <a className="whatsapp-float" href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer" dir={language === "ar" ? "rtl" : "ltr"} aria-label={whatsappLabel} title={whatsappLabel}>
       <WhatsAppIcon /><span>{whatsappLabel}</span>
     </a>
   </footer>;
 }
 
-export function ProductCatalog({ initialProducts, searchParams }: { initialProducts: StoreProduct[]; searchParams: { q?: string; category?: string; offers?: string } }) {
+export function ProductCatalog({
+  initialProducts,
+  initialSettings = defaultSettings,
+  searchParams,
+}: {
+  initialProducts: StoreProduct[];
+  initialSettings?: typeof defaultSettings;
+  searchParams: { q?: string; category?: string; offers?: string };
+}) {
   const [language, setLanguage] = useState<Language>("ar");
   const [products, setProducts] = useState(initialProducts);
   const [search, setSearch] = useState(searchParams.q || "");
@@ -533,7 +545,7 @@ export function ProductCatalog({ initialProducts, searchParams }: { initialProdu
   const [storage, setStorage] = useState("");
   const [maxPrice, setMaxPrice] = useState(35000);
   const [sort, setSort] = useState("featured");
-  const [settings, setSettings] = useState(defaultSettings);
+  const [settings, setSettings] = useState(initialSettings);
   useEffect(() => {
     queueMicrotask(() => {
       const lang = readLanguage();
@@ -541,8 +553,8 @@ export function ProductCatalog({ initialProducts, searchParams }: { initialProdu
       document.documentElement.lang = lang;
       document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     });
-    fetch("/api/products").then((response) => response.json()).then((data) => { if (data.products?.length) setProducts(data.products); }).catch((error) => console.error("Could not load products.", error));
-    fetch("/api/settings").then((response) => response.json()).then((data) => setSettings({ ...defaultSettings, ...data })).catch((error) => console.error("Could not load store settings.", error));
+    fetch("/api/products", { cache: "no-store" }).then((response) => response.json()).then((data) => { if (data.products?.length) setProducts(data.products); }).catch((error) => console.error("Could not load products.", error));
+    fetch("/api/settings", { cache: "no-store" }).then((response) => response.json()).then((data) => setSettings({ ...defaultSettings, ...data })).catch((error) => console.error("Could not load store settings.", error));
   }, []);
   useEffect(() => {
     document.documentElement.style.setProperty("--accent", settings.accentColor);
@@ -565,16 +577,22 @@ export function ProductCatalog({ initialProducts, searchParams }: { initialProdu
   return <div dir={language === "ar" ? "rtl" : "ltr"} className="storefront"><StoreHeader language={language} setLanguage={(value) => { setLanguage(value); localStorage.setItem("pcstore-language", value); document.documentElement.lang = value; document.documentElement.dir = value === "ar" ? "rtl" : "ltr"; }} storeName={settings.storeName} whatsapp={settings.whatsapp} logo={settings.logo} /><main className="catalog-page"><div className="catalog-heading"><div><span className="section-eyebrow">{t("searchResults")}</span><h1>{search ? `${t("searchResults")}: ${search}` : t("catalogTitle")}</h1><p>{filtered.length} {t("results")}</p></div><Link className="catalog-back" href="/">{t("home")} <ArrowRight size={15} /></Link></div><div className="catalog-layout"><aside className="filter-panel"><div className="filter-title"><span><Search size={16} /> {t("filters")}</span><button onClick={() => { setSearch(""); setCategory(""); setBrand(""); setProcessor(""); setRam(""); setStorage(""); setMaxPrice(35000); }}>×</button></div><label className="filter-search"><Search size={16} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("search")} /></label>{options(t("category"), category, setCategory, distinct("category"))}{options(t("brand"), brand, setBrand, distinct("brand"))}{options(t("processor"), processor, setProcessor, distinct("processor"))}{options(t("ram"), ram, setRam, distinct("ram"))}{options(t("storage"), storage, setStorage, distinct("storage"))}<label className="price-filter"><span>{t("price")} <b>{money(maxPrice)}</b></span><input type="range" min="1000" max="35000" step="500" value={maxPrice} onChange={(event) => setMaxPrice(Number(event.target.value))} /></label><div className="filter-reassurance"><ShieldCheck size={17} /><span>{t("secureShopping")}</span></div></aside><section className="catalog-results"><div className="catalog-toolbar"><span>{filtered.length} {t("results")}</span><label>{t("sort")}<select value={sort} onChange={(event) => setSort(event.target.value)}><option value="featured">{t("sortFeatured")}</option><option value="low">{t("sortLow")}</option><option value="high">{t("sortHigh")}</option><option value="newest">{t("sortNewest")}</option></select><ChevronDown size={14} /></label></div>{filtered.length ? <div className="product-grid catalog-grid">{filtered.map((product) => <ProductCard key={product.id} product={product} language={language} whatsapp={settings.whatsapp} />)}</div> : <div className="no-results"><Search size={30} /><h2>{t("noResults")}</h2><button className="button button-outline" onClick={() => { setSearch(""); setCategory(""); setBrand(""); setProcessor(""); setRam(""); setStorage(""); }}>{t("filters")}: {t("all")}</button></div>}</section></div></main><Footer language={language} storeName={settings.storeName} whatsapp={settings.whatsapp} logo={settings.logo} /></div>;
 }
 
-export function ProductDetail({ product }: { product: StoreProduct }) {
+export function ProductDetail({
+  product,
+  initialSettings = defaultSettings,
+}: {
+  product: StoreProduct;
+  initialSettings?: typeof defaultSettings;
+}) {
   const [language, setLanguage] = useState<Language>("ar");
-  const [settings, setSettings] = useState(defaultSettings);
+  const [settings, setSettings] = useState(initialSettings);
   const [activeTab, setActiveTab] = useState<"specs" | "description">("specs");
   useEffect(() => {
     queueMicrotask(() => {
       const lang = readLanguage(); setLanguage(lang);
       document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     });
-    fetch("/api/settings").then((response) => response.json()).then((data) => setSettings({ ...defaultSettings, ...data })).catch((error) => console.error("Could not load store settings.", error));
+    fetch("/api/settings", { cache: "no-store" }).then((response) => response.json()).then((data) => setSettings({ ...defaultSettings, ...data })).catch((error) => console.error("Could not load store settings.", error));
   }, []);
   const t = (key: keyof typeof copy.en) => translate(language, key);
   const specRows: Array<[keyof typeof copy.en, string]> = [["brand", product.brand], ["category", categoryLabel(product.category, language)], ["processor", product.processor], ["ram", product.ram], ["storage", product.storage], ["graphics", product.graphics], ["display", product.display]];
@@ -588,5 +606,5 @@ export function ProductDetail({ product }: { product: StoreProduct }) {
       icon.href = settings.favicon;
     }
   }, [settings.accentColor, settings.favicon]);
-  return <div dir={language === "ar" ? "rtl" : "ltr"} className="storefront"><StoreHeader language={language} setLanguage={(value) => { setLanguage(value); localStorage.setItem("pcstore-language", value); document.documentElement.lang = value; document.documentElement.dir = value === "ar" ? "rtl" : "ltr"; }} storeName={settings.storeName} whatsapp={settings.whatsapp} logo={settings.logo} /><main className="detail-page"><Link className="back-link" href="/products"><ChevronRight size={16} /> {t("back")}</Link><div className="detail-grid"><div className="detail-image"><Image src={product.image} alt={product.name} width={1100} height={850} sizes="(max-width: 760px) 90vw, 50vw" priority unoptimized /><span className="detail-demo"><span />{t("demo")}</span>{product.oldPrice && <span className="product-badge detail-badge">{t("promo")}</span>}</div><div className="detail-info"><span className="detail-brand">{product.brand} <span>·</span> {categoryLabel(product.category, language)}</span><h1>{product.name}</h1><p className="detail-short">{localizedDescription(product, language)}</p><div className="detail-price">{money(product.price)} {product.oldPrice && <del>{money(product.oldPrice)}</del>}</div><div className="detail-availability"><span className={product.available && product.stock > 0 ? "status-dot" : "status-dot status-off"} />{product.available && product.stock > 0 ? t("inStock") : t("outOfStock")} <span>·</span> {t("stock")}: {product.stock}</div><a className="button button-whatsapp" href={`https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer"><Headphones size={18} />{t("whatsapp")}</a><p className="detail-demo-notice"><ShieldCheck size={15} />{t("demoNotice")}</p></div></div><section className="detail-more"><div className="detail-tabs"><button className={activeTab === "specs" ? "active" : ""} onClick={() => setActiveTab("specs")}>{t("specs")}</button><button className={activeTab === "description" ? "active" : ""} onClick={() => setActiveTab("description")}>{t("description")}</button></div>{activeTab === "specs" ? <div className="spec-table">{specRows.map(([label, value]) => <div className="spec-row" key={label}><span>{t(label)}</span><strong>{value || "—"}</strong></div>)}</div> : <p className="detail-description">{localizedDescription(product, language)}</p>}</section></main><Footer language={language} storeName={settings.storeName} whatsapp={settings.whatsapp} logo={settings.logo} /></div>;
+  return <div dir={language === "ar" ? "rtl" : "ltr"} className="storefront"><StoreHeader language={language} setLanguage={(value) => { setLanguage(value); localStorage.setItem("pcstore-language", value); document.documentElement.lang = value; document.documentElement.dir = value === "ar" ? "rtl" : "ltr"; }} storeName={settings.storeName} whatsapp={settings.whatsapp} logo={settings.logo} /><main className="detail-page"><Link className="back-link" href="/products"><ChevronRight size={16} /> {t("back")}</Link><div className="detail-grid"><div className="detail-image"><Image src={product.image} alt={product.name} width={1100} height={850} sizes="(max-width: 760px) 90vw, 50vw" priority unoptimized />{product.demo && <span className="detail-demo"><span />{t("demo")}</span>}{product.oldPrice && <span className="product-badge detail-badge">{t("promo")}</span>}</div><div className="detail-info"><span className="detail-brand">{product.brand} <span>·</span> {categoryLabel(product.category, language)}</span><h1>{product.name}</h1><p className="detail-short">{localizedDescription(product, language)}</p><div className="detail-price">{money(product.price)} {product.oldPrice && <del>{money(product.oldPrice)}</del>}</div><div className="detail-availability"><span className={product.available && product.stock > 0 ? "status-dot" : "status-dot status-off"} />{product.available && product.stock > 0 ? t("inStock") : t("outOfStock")} <span>·</span> {t("stock")}: {product.stock}</div><a className="button button-whatsapp" href={`https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer"><Headphones size={18} />{t("whatsapp")}</a>{product.demo && <p className="detail-demo-notice"><ShieldCheck size={15} />{t("demoNotice")}</p>}</div></div><section className="detail-more"><div className="detail-tabs"><button className={activeTab === "specs" ? "active" : ""} onClick={() => setActiveTab("specs")}>{t("specs")}</button><button className={activeTab === "description" ? "active" : ""} onClick={() => setActiveTab("description")}>{t("description")}</button></div>{activeTab === "specs" ? <div className="spec-table">{specRows.map(([label, value]) => <div className="spec-row" key={label}><span>{t(label)}</span><strong>{value || "—"}</strong></div>)}</div> : <p className="detail-description">{localizedDescription(product, language)}</p>}</section></main><Footer language={language} storeName={settings.storeName} whatsapp={settings.whatsapp} logo={settings.logo} /></div>;
 }

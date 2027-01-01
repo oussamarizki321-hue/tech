@@ -1,13 +1,12 @@
 import { NextResponse } from "next/server";
-import { defaultCategories } from "@/lib/demo-products";
-import { prisma } from "@/lib/prisma";
+import { getStoreCategories } from "@/lib/store-data";
+
+export const dynamic = "force-dynamic";
 
 export async function GET() {
-  try {
-    const categories = await prisma.category.findMany({ orderBy: { name: "asc" } });
-    return NextResponse.json({ categories: categories.length ? categories.map((category: { name: string }) => category.name) : defaultCategories });
-  } catch (error) {
-    console.error("Could not read store categories; using defaults.", error);
-    return NextResponse.json({ categories: defaultCategories });
-  }
+  const categories = await getStoreCategories();
+  return NextResponse.json(
+    { categories },
+    { headers: { "Cache-Control": "no-store, no-cache, must-revalidate" } },
+  );
 }

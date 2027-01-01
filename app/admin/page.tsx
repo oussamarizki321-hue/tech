@@ -9,6 +9,7 @@ import Image from "next/image";
 import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { defaultSettings, StoreProduct } from "@/lib/demo-products";
+import { isValidImageReference } from "@/lib/store-data";
 import { Language, categoryLabel, readLanguage } from "@/components/Storefront";
 import { translateAdmin } from "@/lib/admin-copy";
 
@@ -46,14 +47,20 @@ export default function AdminPage() {
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
-      const [productResponse, settingsResponse] = await Promise.all([fetch("/api/admin/products"), fetch("/api/admin/settings")]);
+      const [productResponse, settingsResponse] = await Promise.all([
+        fetch("/api/admin/products", { cache: "no-store" }),
+        fetch("/api/admin/settings", { cache: "no-store" }),
+      ]);
       const [productData, settingsData] = await Promise.all([productResponse.json(), settingsResponse.json()]);
       if (productResponse.status === 401 || settingsResponse.status === 401) { router.replace("/"); return; }
       if (!productResponse.ok) throw new Error(productData.error || "Could not load products.");
       if (!settingsResponse.ok) throw new Error(settingsData.error || "Could not load settings.");
       setProducts(productData.products);
       setCategories(productData.categories.length ? productData.categories : settingsData.categories);
-      setSettings({ ...defaultSettings, ...settingsData.settings });
+      const nextSettings = { ...defaultSettings, ...settingsData.settings };
+      setSettings(nextSettings);
+      document.documentElement.style.setProperty("--accent", nextSettings.accentColor);
+      document.documentElement.style.setProperty("--accent-bright", nextSettings.accentColor);
       setError("");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not load dashboard.");
@@ -115,10 +122,39 @@ export default function AdminPage() {
   }
   async function saveSettings(event: FormEvent) {
     event.preventDefault();
-    const response = await fetch("/api/admin/settings", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(settings) });
-    const result = await response.json();
-    if (!response.ok) { setError(result.error || "Could not save settings."); return; }
-    setSettings({ ...defaultSettings, ...result.settings }); setNotice("Store settings saved.");
+    setError("");
+    setNotice("");
+    if (
+      !isValidImageReference(settings.logo) ||
+      !isValidImageReference(settings.favicon) ||
+      !isValidImageReference(settings.heroBackground)
+    ) {
+      setError("Enter a valid image URL (https://...) or upload an image.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const response = await fetch("/api/admin/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(settings),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        setError(result.error || "Could not save settings.");
+        return;
+      }
+      const saved = { ...defaultSettings, ...result.settings };
+      setSettings(saved);
+      document.documentElement.style.setProperty("--accent", saved.accentColor);
+      document.documentElement.style.setProperty("--accent-bright", saved.accentColor);
+      setNotice("Store settings saved.");
+      router.refresh();
+    } catch {
+      setError("Could not save settings.");
+    } finally {
+      setBusy(false);
+    }
   }
   async function addCategory(event: FormEvent) {
     event.preventDefault();
@@ -177,7 +213,7 @@ export default function AdminPage() {
           {section === "products" && <ProductsSection language={language} products={products} edit={editProduct} remove={deleteProduct} />}
           {section === "categories" && <CategoriesSection language={language} categories={categories} products={products} name={categoryName} setName={setCategoryName} add={addCategory} remove={deleteCategory} />}
           {section === "offers" && <OffersSection language={language} products={products} edit={(product) => { editProduct(product); setSection("products"); }} />}
-          {section === "settings" && <SettingsSection language={language} settings={settings} setSettings={setSettings} submit={saveSettings} />}
+          {section === "settings" && <SettingsSection language={language} settings={settings} setSettings={setSettings} busy={busy} submit={saveSettings} />}
           {section === "security" && <SecuritySection language={language} current={currentPassword} next={newPassword} setCurrent={setCurrentPassword} setNext={setNewPassword} submit={changePassword} logout={logout} />}
         </>}
       </div>
@@ -242,7 +278,7 @@ function OffersSection({ language, products, edit }: { language: Language; produ
   return <section className="admin-panel"><div className="panel-heading"><div><span className="section-eyebrow">{t("PROMOTIONAL PRICING")}</span><h2>{t("Active offers")} <span className="table-count">{offers.length}</span></h2></div><p className="panel-subtext">{t("Set a previous price to publish a promotion.")}</p></div>{offers.length ? <div className="offer-admin-list">{offers.map((product) => <div className="offer-admin-item" key={product.id}><Image src={product.image} alt="" width={78} height={78} unoptimized /><span className="offer-admin-product"><strong>{product.name}</strong><small>{product.brand} · {categoryLabel(product.category, language)}</small></span><span className="offer-old-price">{money(product.oldPrice || 0)}</span><span className="offer-new-price">{money(product.price)}</span><span className="offer-saving">-{Math.round((1 - product.price / (product.oldPrice || product.price)) * 100)}%</span><button onClick={() => edit(product)}><Pencil size={15} />{t("Edit offer")}</button></div>)}</div> : <div className="empty-state"><BadgePercent size={27} /><h3>{t("No active offers")}</h3><p>{t("Add a previous price to any product to create a promotion.")}</p></div>}</section>;
 }
 
-function SettingsSection({ language, settings, setSettings, submit }: { language: Language; settings: Settings; setSettings: (value: Settings) => void; submit: (event: FormEvent) => void }) {
+function SettingsSection({ language, settings, setSettings, busy, submit }: { language: Language; settings: Settings; setSettings: (value: Settings) => void; busy: boolean; submit: (event: FormEvent) => void }) {
   const t = (text: string) => translateAdmin(language, text);
   const update = (key: keyof Settings, value: string) => setSettings({ ...settings, [key]: value });
   return <form className="settings-layout" onSubmit={submit}>
@@ -253,8 +289,8 @@ function SettingsSection({ language, settings, setSettings, submit }: { language
         <div className="admin-form settings-form">
           <label>{t("Store name")}<input value={settings.storeName} onChange={(event) => update("storeName", event.target.value)} required minLength={2} maxLength={60} /></label>
           <label>{t("WhatsApp number")}<input value={settings.whatsapp} onChange={(event) => update("whatsapp", event.target.value)} placeholder="212602318801" required /></label>
-          <UploadField language={language} label={t("Logo image")} value={settings.logo} onChange={(value) => update("logo", value)} />
-          <UploadField language={language} label={t("Favicon image")} value={settings.favicon} onChange={(value) => update("favicon", value)} />
+          <UploadField language={language} label={t("Logo image")} value={settings.logo} defaultValue={defaultSettings.logo} isLogo onChange={(value) => update("logo", value)} />
+          <UploadField language={language} label={t("Favicon image")} value={settings.favicon} defaultValue={defaultSettings.favicon} isLogo onChange={(value) => update("favicon", value)} />
           <label>{t("Accent color")}<span className="color-control"><input type="color" value={settings.accentColor} onChange={(event) => update("accentColor", event.target.value)} /><input value={settings.accentColor} onChange={(event) => update("accentColor", event.target.value)} /></span></label>
         </div>
       </section>
@@ -263,37 +299,126 @@ function SettingsSection({ language, settings, setSettings, submit }: { language
         <div className="admin-form settings-form">
           <label>{t("Hero headline (Arabic)")}<input dir="rtl" value={settings.heroTitle} onChange={(event) => update("heroTitle", event.target.value)} required /></label>
           <label>{t("Hero subtitle (Arabic)")}<textarea dir="rtl" rows={2} value={settings.heroSubtitle} onChange={(event) => update("heroSubtitle", event.target.value)} /></label>
-          <UploadField language={language} label={t("Hero background image")} value={settings.heroBackground} onChange={(value) => update("heroBackground", value)} />
+          <UploadField language={language} label={t("Hero background image")} value={settings.heroBackground} defaultValue={defaultSettings.heroBackground} onChange={(value) => update("heroBackground", value)} />
         </div>
       </section>
-      <button className="admin-primary settings-save"><Check size={16} />{t("Save changes")}</button>
+      <button className="admin-primary settings-save" disabled={busy}><Check size={16} />{busy ? t("Saving…") : t("Save changes")}</button>
     </div>
     <aside className="settings-preview">
       <div className="preview-top"><span>{t("LIVE PREVIEW")}</span><span className="preview-live"><i />{t("LIVE")}</span></div>
       <div className="preview-card">
-        <div className="preview-card-image" aria-hidden="true" style={{ backgroundImage: `url("${settings.heroBackground || "/images/hero-desktop.webp"}")` }} />
-        <span className="preview-logo"><Image src={settings.logo || defaultSettings.logo} alt="" width={28} height={28} unoptimized />{settings.storeName}</span><h3>{settings.heroTitle}</h3><span className="preview-button">{t("EXPLORER")} <ArrowUpLeft size={12} /></span>
+        <div className="preview-card-image" aria-hidden="true" style={{ backgroundImage: `url("${settings.heroBackground || defaultSettings.heroBackground}")` }} />
+        <span className="preview-logo"><Image src={settings.logo || defaultSettings.logo} alt="" width={28} height={28} unoptimized />{settings.storeName}</span><h3>{settings.heroTitle}</h3><span className="preview-button" style={{ backgroundColor: settings.accentColor }}>{t("EXPLORER")} <ArrowUpLeft size={12} /></span>
       </div>
       <p>{t("Updates appear on your storefront when saved.")}</p>
     </aside>
   </form>;
 }
 
-function UploadField({ language, label, value, onChange }: { language: Language; label: string; value: string; onChange: (value: string) => void }) {
+const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
+const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
+
+function UploadField({
+  language,
+  label,
+  value,
+  defaultValue,
+  isLogo = false,
+  onChange,
+}: {
+  language: Language;
+  label: string;
+  value: string;
+  defaultValue: string;
+  isLogo?: boolean;
+  onChange: (value: string) => void;
+}) {
   const t = (text: string) => translateAdmin(language, text);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
+  const [uploadNotice, setUploadNotice] = useState("");
+  const [previewBroken, setPreviewBroken] = useState(false);
+
+  const previewUrl = value.trim() || defaultValue;
+  const urlValid = isValidImageReference(value);
+
   async function upload(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]; if (!file) return;
-    const form = new FormData(); form.append("file", file); setUploading(true); setError("");
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setError("");
+    setUploadNotice("");
+    if (!ALLOWED_IMAGE_TYPES.has(file.type) || file.size === 0 || file.size > MAX_UPLOAD_BYTES) {
+      setError(t("Upload a JPG, PNG, WebP or AVIF image under 4 MB."));
+      event.target.value = "";
+      return;
+    }
+    const form = new FormData();
+    form.append("file", file);
+    setUploading(true);
     try {
       const response = await fetch("/api/admin/upload", { method: "POST", body: form });
-      const result = await response.json(); if (!response.ok) throw new Error(t(result.error || "Upload failed."));
+      const result = await response.json();
+      if (!response.ok) throw new Error(t(result.error || "Upload failed."));
+      setPreviewBroken(false);
       onChange(result.url);
-    } catch (reason) { setError(reason instanceof Error ? reason.message : t("Upload failed.")); }
-    finally { setUploading(false); }
+      setUploadNotice(t("Image uploaded. Click Save changes to apply."));
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : t("Upload failed."));
+    } finally {
+      setUploading(false);
+      event.target.value = "";
+    }
   }
-  return <label>{label}<span className="upload-field"><input value={value} onChange={(event) => onChange(event.target.value)} placeholder={t("https://… or upload an image")} /><label className="upload-button"><Upload size={14} />{uploading ? t("Uploading…") : t("Upload")}<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={upload} disabled={uploading} /></label></span>{error && <small className="upload-error">{error}</small>}</label>;
+
+  return <label>
+    {label}
+    <span className="upload-field">
+      <input
+        value={value}
+        onChange={(event) => {
+          setError("");
+          setUploadNotice("");
+          setPreviewBroken(false);
+          onChange(event.target.value);
+        }}
+        placeholder={t("https://… or upload an image")}
+      />
+      <label className="upload-button">
+        <Upload size={14} />{uploading ? t("Uploading…") : t("Upload")}
+        <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={upload} disabled={uploading} />
+      </label>
+    </span>
+    {previewUrl && urlValid && !previewBroken && (
+      <div className="upload-preview-row">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={previewUrl}
+          alt={t("Live preview")}
+          className={`upload-preview-thumb${isLogo ? " is-logo" : ""}`}
+          onError={() => setPreviewBroken(true)}
+        />
+        <span className="upload-preview-meta">{t("Live preview")}</span>
+        {value.trim() && value.trim() !== defaultValue && (
+          <button
+            type="button"
+            className="upload-reset-btn"
+            onClick={() => {
+              setError("");
+              setUploadNotice("");
+              setPreviewBroken(false);
+              onChange(defaultValue);
+            }}
+          >
+            {t("Reset default")}
+          </button>
+        )}
+      </div>
+    )}
+    {!urlValid && <small className="upload-error">{t("Enter a valid image URL (https://...) or upload an image.")}</small>}
+    {previewBroken && urlValid && <small className="upload-error">{t("Could not load image preview from this URL.")}</small>}
+    {uploadNotice && <small className="upload-success">{uploadNotice}</small>}
+    {error && <small className="upload-error">{error}</small>}
+  </label>;
 }
 
 function SecuritySection({ language, current, next, setCurrent, setNext, submit, logout }: { language: Language; current: string; next: string; setCurrent: (value: string) => void; setNext: (value: string) => void; submit: (event: FormEvent) => void; logout: () => void }) {
@@ -308,13 +433,19 @@ function ProductEditor({ language, product, setProduct, categories, busy, editin
   const [uploadError, setUploadError] = useState("");
   async function upload(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]; if (!file) return;
-    const form = new FormData(); form.append("file", file); setUploading(true); setUploadError("");
+    setUploadError("");
+    if (!ALLOWED_IMAGE_TYPES.has(file.type) || file.size === 0 || file.size > MAX_UPLOAD_BYTES) {
+      setUploadError(t("Upload a JPG, PNG, WebP or AVIF image under 4 MB."));
+      event.target.value = "";
+      return;
+    }
+    const form = new FormData(); form.append("file", file); setUploading(true);
     try {
       const response = await fetch("/api/admin/upload", { method: "POST", body: form });
       const result = await response.json(); if (!response.ok) throw new Error(t(result.error || "Upload failed."));
       update("image", result.url);
     } catch (reason) { setUploadError(reason instanceof Error ? reason.message : t("Upload failed.")); }
-    finally { setUploading(false); }
+    finally { setUploading(false); event.target.value = ""; }
   }
   const fields: Array<[keyof ProductForm, string]> = [["processor", "Processor"], ["ram", "RAM"], ["storage", "Storage"], ["graphics", "Graphics card"], ["display", "Display"]];
   return <div className="editor-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) close(); }}><section className="product-editor"><header><div><span className="section-eyebrow">{t(editing ? "EDIT LISTING" : "NEW LISTING")}</span><h2>{t(editing ? "Edit product" : "Add a product")}</h2></div><button type="button" onClick={close} aria-label={language === "ar" ? "إغلاق" : language === "fr" ? "Fermer" : "Close"}><X size={18} /></button></header><form onSubmit={submit}><div className="editor-scroll"><div className="editor-grid"><label>{t("Product name")}<input value={product.name} onChange={(e) => update("name", e.target.value)} required /></label><label>{t("Brand")}<input value={product.brand} onChange={(e) => update("brand", e.target.value)} required /></label><label>{t("Category")}<select value={product.category} onChange={(e) => update("category", e.target.value)}>{categories.map((category) => <option key={category} value={category}>{categoryLabel(category, language)}</option>)}</select></label><label>{t("Price (MAD)")}<input type="number" min="0" value={product.price} onChange={(e) => update("price", Number(e.target.value))} required /></label><label>{t("Previous price (MAD)")}<input type="number" min="0" value={product.oldPrice ?? ""} onChange={(e) => update("oldPrice", e.target.value ? Number(e.target.value) : null)} /></label><label>{t("Stock quantity")}<input type="number" min="0" value={product.stock} onChange={(e) => update("stock", Number(e.target.value))} required /></label>{fields.map(([key, label]) => <label key={key}>{t(label)}<input value={String(product[key])} onChange={(e) => update(key, e.target.value)} /></label>)}<label>{t("Promotion badge")}<input value={product.badge || ""} onChange={(e) => update("badge", e.target.value || null)} placeholder={t("NEW, PROMO…")} /></label><label className="editor-wide">{t("Image URL")}<input value={product.image} onChange={(e) => update("image", e.target.value)} required /></label></div><div className="editor-image-upload"><span><ImagePlus size={17} /> {t("Product image")} <small>{t("JPG, PNG, WebP · max. 5 MB")}</small></span><label className="upload-button"><Upload size={14} />{uploading ? t("Uploading…") : t("Choose image")}<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={upload} disabled={uploading} /></label></div>{uploadError && <p className="upload-error">{uploadError}</p>}<label className="editor-description">{t("Description")}<textarea rows={4} value={product.description} onChange={(e) => update("description", e.target.value)} required /></label><div className="editor-switches"><label><input type="checkbox" checked={product.available} onChange={(e) => update("available", e.target.checked)} /><span className="switch-look" />{t("Available")}</label><label><input type="checkbox" checked={product.featured} onChange={(e) => update("featured", e.target.checked)} /><span className="switch-look" />{t("Featured product")}</label></div></div><footer><button className="admin-cancel" type="button" onClick={close}>{t("Cancel")}</button><button className="admin-primary" disabled={busy}>{busy ? t("Saving…") : editing ? t("Save changes") : t("Create product")} <Check size={15} /></button></footer></form></section></div>;

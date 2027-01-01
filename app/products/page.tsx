@@ -1,11 +1,23 @@
 import { ProductCatalog } from "@/components/Storefront";
-import { demoProducts } from "@/lib/demo-products";
+import { getStoreProducts, getStoreSettings } from "@/lib/store-data";
+
+export const dynamic = "force-dynamic";
 
 export default async function ProductsPage({
   searchParams,
 }: {
   searchParams: Promise<{ q?: string; category?: string; offers?: string }>;
 }) {
-  const params = await searchParams;
-  return <ProductCatalog initialProducts={demoProducts} searchParams={params} />;
+  const [params, products, settings] = await Promise.all([
+    searchParams,
+    getStoreProducts(),
+    getStoreSettings(),
+  ]);
+  return (
+    <ProductCatalog
+      initialProducts={products}
+      initialSettings={settings}
+      searchParams={params}
+    />
+  );
 }
