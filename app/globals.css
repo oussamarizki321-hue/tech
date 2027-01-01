@@ -207,13 +207,12 @@ html[data-theme="light"] .main-nav a + a::before { background: rgba(11,11,11,.18
 .footer-bottom { max-width: 1280px; margin: auto; min-height: 49px; padding-bottom: calc(58px + env(safe-area-inset-bottom)); border-top: 1px solid rgba(171,171,171,.1); display: flex; align-items: center; justify-content: space-between; color: #7e7e7e; font-size: 8px; }
 .footer-made { display: flex; align-items: center; gap: 6px; letter-spacing: .1em; }
 .footer-made svg { color: var(--accent); }
-.whatsapp-float { position: fixed; z-index: 80; right: 24px; bottom: 100px; min-height: 50px; padding: 0 17px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; color: #fff; background: #25D366; border: 0; border-radius: 999px; box-shadow: 0 7px 22px rgba(37,211,102,.24); font-size: 12px; font-weight: 680; transition: transform .2s,background .2s; animation: whatsapp-glow 4s ease-in-out infinite; }
+.whatsapp-float { position: fixed; z-index: 80; right: 24px; bottom: 100px; min-height: 50px; padding: 0 17px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; color: #fff; background: #25D366; border: 2px solid #FFFFFF; outline: none; border-radius: 999px; box-shadow: 0 7px 22px rgba(37,211,102,.24); font-size: 12px; font-weight: 680; transition: transform .2s,background .2s; animation: whatsapp-glow 4s ease-in-out infinite; }
 .whatsapp-float[dir="rtl"] { right: auto; left: 24px; }
 .whatsapp-float span { line-height: 1; text-align: start; white-space: nowrap; }
-.whatsapp-float .whatsapp-icon-ring { width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; background: transparent; color: #FFFFFF; border: 1.5px solid #FFFFFF; border-radius: 50%; }
-.whatsapp-float svg { width: 19px; height: 19px; flex: 0 0 auto; }
-.whatsapp-float:hover { transform: translateY(-2px); background: #1fbd5a; }
-.whatsapp-float:focus-visible { outline: 3px solid rgba(255,255,255,.9); outline-offset: 3px; }
+.whatsapp-float svg { width: 23px; height: 23px; flex: 0 0 auto; }
+.whatsapp-float:hover { transform: translateY(-2px); background: #1fbd5a; border: 2px solid #FFFFFF; }
+.whatsapp-float:focus,.whatsapp-float:focus-visible,.whatsapp-float:active { border: 2px solid #FFFFFF; outline: none; }
 
 /* Hidden admin entry */
 .modal-backdrop { z-index: 100; position: fixed; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(11,11,11,.78); backdrop-filter: blur(8px); animation: fade-in .16s; }
@@ -558,8 +557,7 @@ html[data-theme="light"] .button-outline:hover { border-color: #E60012; backgrou
   .mobile-menu-toggle { display: grid; width: 30px; }
   .whatsapp-float { right: 16px; bottom: calc(80px + env(safe-area-inset-bottom)); min-height: 46px; padding: 0 13px; gap: 7px; font-size: 11px; }
   .whatsapp-float[dir="rtl"] { right: auto; left: 16px; }
-  .whatsapp-float .whatsapp-icon-ring { width: 26px; height: 26px; }
-  .whatsapp-float svg { width: 17px; height: 17px; }
+  .whatsapp-float svg { width: 21px; height: 21px; }
   .main-nav { height: auto; min-height: 0; position: absolute; top: 100%; inset-inline: 0; display: none; padding: 8px 5% 12px; flex-direction: column; align-items: stretch; gap: 4px; background: var(--bg); border-bottom: 1px solid var(--border); box-shadow: 0 15px 30px rgba(0,0,0,.16); font-size: 13px; }
   .main-nav.nav-open { display: flex; }
   .main-nav a { height: 40px; padding: 0 12px; justify-content: center; border-radius: 8px; }
@@ -707,8 +705,7 @@ html[data-theme="light"] .button-outline:hover { border-color: #E60012; backgrou
   .theme-toggle,.mobile-menu-toggle { width: 26px; }
   .whatsapp-float { right: 16px; bottom: calc(80px + env(safe-area-inset-bottom)); min-height: 40px; padding-inline: 8px; gap: 5px; font-size: 10px; }
   .whatsapp-float[dir="rtl"] { right: auto; left: 16px; }
-  .whatsapp-float .whatsapp-icon-ring { width: 22px; height: 22px; }
-  .whatsapp-float svg { width: 14px; height: 14px; }
+  .whatsapp-float svg { width: 17px; height: 17px; }
   .hero { min-height: 495px; }
   .hero h1 { font-size: 32px; }
   .hero-actions { gap: 7px; }

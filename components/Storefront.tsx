@@ -499,10 +499,10 @@ export function Storefront({
 }
 
 function WhatsAppIcon() {
-  return <span className="whatsapp-icon-ring" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none">
+  return <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
     <path d="M20.2 11.8a8.3 8.3 0 0 1-12.2 7.3L4 20l.9-3.8a8.3 8.3 0 1 1 15.3-4.4Z" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
     <path d="M8.3 8.4c-.3.4-.6.8-.6 1.5 0 1.4 1.1 2.8 1.2 3 .2.2 2.1 3.1 4.9 3.9.9.3 1.6.3 2.2.1.7-.2 1.3-.8 1.5-1.4.1-.3.1-.6 0-.7-.1-.1-.3-.2-.6-.3l-1.9-.9c-.2-.1-.4-.1-.6.2l-.8 1c-.1.2-.3.2-.5.1a7.3 7.3 0 0 1-2.2-1.4 8.1 8.1 0 0 1-1.5-1.9c-.1-.2 0-.4.1-.5l.5-.6c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.8-1.9c-.2-.4-.3-.4-.6-.4h-.6c-.2 0-.5.1-.8.4Z" fill="currentColor" />
-  </svg></span>;
+  </svg>;
 }
 
 export function Footer({ language, storeName, whatsapp, logo = "" }: { language: Language; storeName: string; whatsapp: string; logo?: string }) {
