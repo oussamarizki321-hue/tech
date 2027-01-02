@@ -15,12 +15,10 @@ import {
   LayoutGrid,
   Menu,
   Monitor,
-  Moon,
   Search,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
-  Sun,
   Tag,
   Truck,
   X,
@@ -404,10 +402,22 @@ export function StoreHeader({ language, setLanguage, storeName, whatsapp, logo =
             <button type="submit" className="search-enter" aria-label={t("search")}><ArrowLeft size={16} /></button>
           </form>
           <div className="header-actions">
-            <label className="language-select" aria-label={t("language")}>
-              <span>{language.toUpperCase()}</span><ChevronDown size={13} />
-              <select value={language} onChange={(event) => changeLanguage(event.target.value)} aria-label={t("language")}><option value="ar">العربية</option><option value="fr">FR</option><option value="en">EN</option></select>
-            </label>
+            <div className="language-switcher" role="group" aria-label={t("language")} dir="ltr">
+              {(["en", "fr", "ar"] as const).map((code) => {
+                const active = language === code;
+                return (
+                  <button
+                    key={code}
+                    type="button"
+                    className={`language-pill-btn${active ? " active" : ""}`}
+                    onClick={() => changeLanguage(code)}
+                    aria-pressed={active}
+                  >
+                    {code.toUpperCase()}
+                  </button>
+                );
+              })}
+            </div>
             <ThemeButton language={language} />
             <button className="mobile-menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={t("menu")}>{menuOpen ? <X /> : <Menu />}</button>
           </div>
@@ -454,7 +464,50 @@ function ThemeButton({ language }: { language: Language }) {
     document.documentElement.dataset.theme = next ? "light" : "dark";
     localStorage.setItem("pcstore-theme", next ? "light" : "dark");
   };
-  return <button className="theme-toggle" onClick={toggle} aria-label={translate(language, light ? "darkMode" : "lightMode")}>{light ? <Moon size={17} /> : <Sun size={17} />}</button>;
+  return (
+    <button
+      type="button"
+      className="theme-toggle"
+      onClick={toggle}
+      aria-label={translate(language, light ? "darkMode" : "lightMode")}
+      aria-pressed={!light}
+    >
+      {light ? (
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <defs>
+            <linearGradient id="pcstore-moon-grad" x1="20%" y1="15%" x2="85%" y2="85%">
+              <stop offset="0%" stopColor="#FDE047" />
+              <stop offset="55%" stopColor="#FBBF24" />
+              <stop offset="100%" stopColor="#F59E0B" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M19.2 14.5A7.6 7.6 0 0 1 9.5 4.8a7.8 7.8 0 1 0 9.7 9.7Z"
+            fill="url(#pcstore-moon-grad)"
+            stroke="#D97706"
+            strokeWidth="0.7"
+            strokeLinejoin="round"
+          />
+        </svg>
+      ) : (
+        <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">
+          <defs>
+            <linearGradient id="pcstore-sun-grad" x1="20%" y1="15%" x2="85%" y2="85%">
+              <stop offset="0%" stopColor="#FDE047" />
+              <stop offset="55%" stopColor="#FBBF24" />
+              <stop offset="100%" stopColor="#F59E0B" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M12 2.2l1.6 2.1 2.5-.6.4 2.6 2.5.7-.9 2.4 1.9 1.8-1.9 1.8.9 2.4-2.5.7-.4 2.6-2.5-.6L12 21.8l-1.6-2.1-2.5.6-.4-2.6-2.5-.7.9-2.4L4 12.8 5.9 11 5 8.6l2.5-.7.4-2.6 2.5.6L12 2.2Z"
+            fill="#EA9A2E"
+            opacity="0.92"
+          />
+          <circle cx="12" cy="12" r="5.6" fill="url(#pcstore-sun-grad)" />
+        </svg>
+      )}
+    </button>
+  );
 }
 
 function ProductGrid({ products, language, title, subtitle, whatsapp, action = true }: { products: StoreProduct[]; language: Language; title: string; subtitle: string; whatsapp: string; action?: boolean }) {
@@ -566,9 +619,9 @@ export function Storefront({
 }
 
 function WhatsAppIcon() {
-  return <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    <path d="M20.2 11.8a8.3 8.3 0 0 1-12.2 7.3L4 20l.9-3.8a8.3 8.3 0 1 1 15.3-4.4Z" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M8.3 8.4c-.3.4-.6.8-.6 1.5 0 1.4 1.1 2.8 1.2 3 .2.2 2.1 3.1 4.9 3.9.9.3 1.6.3 2.2.1.7-.2 1.3-.8 1.5-1.4.1-.3.1-.6 0-.7-.1-.1-.3-.2-.6-.3l-1.9-.9c-.2-.1-.4-.1-.6.2l-.8 1c-.1.2-.3.2-.5.1a7.3 7.3 0 0 1-2.2-1.4 8.1 8.1 0 0 1-1.5-1.9c-.1-.2 0-.4.1-.5l.5-.6c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.8-1.9c-.2-.4-.3-.4-.6-.4h-.6c-.2 0-.5.1-.8.4Z" fill="currentColor" />
+  return <svg viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true">
+    <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm0 18.14c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.18 8.18 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.54-3.7 8.24-8.23 8.24Z" />
+    <path d="M16.56 14.37c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.38-1.72-.15-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.15.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.17-.48-.29Z" />
   </svg>;
 }
 
@@ -589,7 +642,19 @@ export function Footer({ language, storeName, whatsapp, logo = "" }: { language:
     </div>
     <div className="footer-bottom"><span>© {new Date().getFullYear()} {storeName}. {t("rights")}</span><span className="footer-made">{t("madeFor")} <Sparkles size={13} /></span></div>
     <a className="whatsapp-float" href={`https://wa.me/${waNumber}`} target="_blank" rel="noreferrer" dir={language === "ar" ? "rtl" : "ltr"} aria-label={whatsappLabel} title={whatsappLabel}>
-      <WhatsAppIcon /><span>{whatsappLabel}</span>
+      <span className="whatsapp-float-inner" dir="ltr">
+        {language === "ar" ? (
+          <>
+            <span>{whatsappLabel}</span>
+            <WhatsAppIcon />
+          </>
+        ) : (
+          <>
+            <WhatsAppIcon />
+            <span>{whatsappLabel}</span>
+          </>
+        )}
+      </span>
     </a>
   </footer>;
 }
